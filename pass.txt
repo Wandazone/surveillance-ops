@@ -1,0 +1,30 @@
+=== AKUN UJI SISTEM SRV OPERATION ===
+
+1. ADMINISTRATOR
+Email: admin@example.test
+Password: Admin123!
+Role: Administrator (Full Access)
+
+2. OPERATOR CCTV (4 Akun Shift / Tim A - D)
+- Operator Tim A:
+  Email: operator.a@srv-ops.test
+  Password: OperatorUji2026!
+- Operator Tim B:
+  Email: operator.b@srv-ops.test
+  Password: OperatorUji2026!
+- Operator Tim C:
+  Email: operator.c@srv-ops.test
+  Password: OperatorUji2026!
+- Operator Tim D:
+  Email: operator.d@srv-ops.test
+  Password: OperatorUji2026!
+Role: Operator CCTV (Shift log, Incident log, Handover 2-party, Checklist)
+
+3. TECHNICIAN (Teknisi Lapangan CM/PM)
+- Teknisi A:
+  Email: technician.a@srv-ops.test
+  Password: TechnicianUji2026!
+- Teknisi B:
+  Email: technician.b@srv-ops.test
+  Password: TechnicianUji2026!
+Role: Technician (Kanban execution, PM Schedule, Technician Ticket, Equipment Replacement request)

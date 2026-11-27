@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = {darkMode: "class",theme: {extend: {"colors": {"sidebar-dark": "#1e1e2d", "surface-container-high": "#e6e8ea", "surface-tint": "#9d4300", "outline": "#8c7164", "text-slate": "#334155", "primary-fixed": "#ffdbca", "surface-bright": "#f8f9fb", "inverse-surface": "#2d3133", "on-secondary-fixed": "#1a1a29", "surface-container-highest": "#e0e3e5", "error": "#ba1a1a", "on-background": "#191c1e", "surface-container": "#eceef0", "on-primary-fixed-variant": "#783200", "tertiary-fixed-dim": "#93ccff", "primary": "#9d4300", "inverse-on-surface": "#eff1f3", "on-tertiary": "#ffffff", "on-secondary-container": "#626173", "surface-dim": "#d8dadc", "tertiary-fixed": "#cde5ff", "on-secondary-fixed-variant": "#464556", "on-error-container": "#93000a", "canvas-light": "#f4f6f8", "tertiary": "#006398", "on-error": "#ffffff", "inverse-primary": "#ffb690", "surface": "#f8f9fb", "outline-variant": "#e0c0b1", "error-container": "#ffdad6", "on-primary-fixed": "#341100", "background": "#f8f9fb", "surface-container-low": "#f2f4f6", "on-primary": "#ffffff", "tertiary-container": "#00a2f4", "on-tertiary-container": "#003554", "on-surface": "#191c1e", "secondary-fixed": "#e3e0f5", "on-primary-container": "#582200", "secondary": "#5d5d6e", "on-tertiary-fixed-variant": "#004b74", "secondary-container": "#e0ddf2", "table-border": "#e2e8f0", "secondary-fixed-dim": "#c7c4d9", "surface-variant": "#e0e3e5", "surface-container-lowest": "#ffffff", "on-tertiary-fixed": "#001d32", "on-surface-variant": "#584237", "primary-fixed-dim": "#ffb690", "primary-orange": "#f97316", "on-secondary": "#ffffff"},"borderRadius": {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},"spacing": {"space-xs": "0.25rem", "space-sm": "0.5rem", "margin": "1.5rem", "gutter": "1.5rem", "space-md": "1rem", "space-xl": "2rem", "space-lg": "1.5rem"},"fontFamily": {"headline-md": ["Inter"], "body-sm": ["Inter"], "body-lg": ["Inter"], "headline-lg": ["Inter"], "headline-sm": ["Inter"], "headline-xl": ["Inter"], "label-sm": ["Inter"], "body-md": ["Inter"], "label-md": ["Inter"], "data-tabular": ["Inter"]},"fontSize": {"headline-md": ["18px", {"lineHeight": "24px", "fontWeight": "600"}], "body-sm": ["12px", {"lineHeight": "16px", "fontWeight": "400"}], "body-lg": ["15px", {"lineHeight": "22px", "fontWeight": "400"}], "headline-lg": ["22px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "headline-sm": ["15px", {"lineHeight": "20px", "fontWeight": "600"}], "headline-xl": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600"}], "label-sm": ["11px", {"lineHeight": "14px", "letterSpacing": "0.02em", "fontWeight": "500"}], "body-md": ["13px", {"lineHeight": "18px", "fontWeight": "400"}], "label-md": ["13px", {"lineHeight": "16px", "fontWeight": "500"}], "data-tabular": ["13px", {"lineHeight": "18px", "fontWeight": "400"}]}}}};</script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/></head><body class="bg-surface font-body-md text-on-surface"><aside class="fixed left-0 top-0 h-full w-64 bg-sidebar-dark z-50 flex flex-col py-6 overflow-y-auto"><div class="px-6 mb-8 flex items-center gap-3"><img alt="Enterprise Inventory Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKiJ8FweMYm24fX21mEySzOJwTZQ0Wfo9huIyytkq7UztWz6fxa0AkpGd99B6i3EzDwCgFzfLoR1Lf6G5uWZ0LtxjxtSKW9CAyIPxVJmvd75ySF5YrJrYRKaqWqPF67d2ZM4kKca3HTlHhzgZOIdWbqI1xH6GnvbyRdsancG0JtBb11gQtfeem8Kc9W5B7mEF8c87Crzcv1hIo80by5ZpdUBGxQJHXbG3KuFyz2-2bDxIt65bsBRgm"/><span class="text-lg font-headline-md text-white tracking-tight">StockCore</span></div><nav class="flex-1 px-4 space-y-1 text-slate-300 text-body-md" data-active-classes="bg-primary-orange text-white font-bold rounded-lg"><a aria-current="page" class="flex items-center px-3 py-2 transition-all bg-primary-orange text-white font-bold rounded-lg" data-path="dashboard" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">dashboard</span>Dashboard</a><div class="pt-4 pb-1 px-3 text-xs font-label-sm uppercase tracking-wider text-slate-500">Inventory</div><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all pl-8" data-path="inventory-items" href="#">Items</a><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all pl-8" data-path="inventory-categories" href="#">Categories</a><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all pl-8" data-path="inventory-brands" href="#">Brands</a><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all pl-8" data-path="inventory-units" href="#">Units</a><div class="pt-4 pb-1 px-3 text-xs font-label-sm uppercase tracking-wider text-slate-500">Warehouse</div><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all pl-8" data-path="warehouse-warehouses" href="#">Warehouses</a><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all pl-8" data-path="warehouse-locations" href="#">Storage Locations</a><div class="pt-4 pb-1 px-3 text-xs font-label-sm uppercase tracking-wider text-slate-500">Transactions</div><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all pl-8" data-path="transactions-stock-in" href="#">Stock In</a><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all pl-8" data-path="transactions-stock-out" href="#">Stock Out</a><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all pl-8" data-path="transactions-stock-transfer" href="#">Stock Transfer</a><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all pl-8" data-path="transactions-stock-adjustment" href="#">Stock Adjustment</a><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all pl-8" data-path="transactions-stock-opname" href="#">Stock Opname</a><div class="pt-4 pb-1 px-3 text-xs font-label-sm uppercase tracking-wider text-slate-500">Operations</div><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all" data-path="requests" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">inbox</span>Requests</a><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all" data-path="allocations" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">assignment</span>Allocations</a><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all" data-path="damaged-items" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">warning</span>Damaged Items</a><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all" data-path="suppliers" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">local_shipping</span>Suppliers</a><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all" data-path="reports" href="#"><span class="material-symbols-outlined mr-3 text-[20px]">bar_chart</span>Reports</a><div class="pt-4 pb-1 px-3 text-xs font-label-sm uppercase tracking-wider text-slate-500">Administration</div><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all pl-8" data-path="admin-users" href="#">Users</a><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all pl-8" data-path="admin-roles" href="#">Roles & Permissions</a><a class="flex items-center px-3 py-2 rounded-lg text-slate-300 hover:bg-white/5 hover:text-white transition-all pl-8" data-path="admin-audit-logs" href="#">Audit Logs</a></nav></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-8"><div class="flex items-center gap-2 text-sm text-on-surface-variant"><span class="text-on-surface font-headline-sm">Enterprise System</span><span class="material-symbols-outlined text-xs">chevron_right</span><span class="text-primary font-label-md">Dashboard</span></div><div class="flex items-center gap-6"><div class="relative flex items-center"><span class="material-symbols-outlined absolute left-3 text-on-surface-variant text-[18px]">search</span><input class="w-80 bg-surface-container-low pl-10 pr-4 py-2 rounded-xl text-body-md text-on-surface focus:outline-none focus:ring-1 focus:ring-primary" placeholder="Search inventory, SKU, or orders..." type="text"/></div><button class="relative p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 bg-primary-orange rounded-full"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface min-h-screen"><div class="flex flex-col w-full p-8 space-y-8 bg-surface text-on-surface">
+<!-- Top KPI Summary Cards Grid -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant mb-2">
+<span class="text-label-sm uppercase tracking-wider">Total SKU</span>
+<span class="material-symbols-outlined text-primary text-[20px]">inventory_2</span>
+</div>
+<div>
+<div class="text-headline-lg text-on-surface">2,450</div>
+<div class="flex items-center text-xs text-emerald-600 mt-1">
+<span class="material-symbols-outlined text-[14px] mr-0.5">trending_up</span> +3.2% this mo
+        </div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant mb-2">
+<span class="text-label-sm uppercase tracking-wider">Total Value</span>
+<span class="material-symbols-outlined text-primary text-[20px]">payments</span>
+</div>
+<div>
+<div class="text-headline-lg text-on-surface">$1.25M</div>
+<div class="flex items-center text-xs text-emerald-600 mt-1">
+<span class="material-symbols-outlined text-[14px] mr-0.5">trending_up</span> +1.5%
+        </div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant mb-2">
+<span class="text-label-sm uppercase tracking-wider">Low Stock</span>
+<span class="material-symbols-outlined text-amber-600 text-[20px]">warning</span>
+</div>
+<div>
+<div class="text-headline-lg text-amber-600">18</div>
+<div class="text-xs text-on-surface-variant mt-1">Requires reorder</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant mb-2">
+<span class="text-label-sm uppercase tracking-wider">Out of Stock</span>
+<span class="material-symbols-outlined text-error text-[20px]">block</span>
+</div>
+<div>
+<div class="text-headline-lg text-error">4</div>
+<div class="text-xs text-error mt-1">Immediate action</div>
+</div>
+</div>
+<!-- Card 5 -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant mb-2">
+<span class="text-label-sm uppercase tracking-wider">Damaged</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">report_problem</span>
+</div>
+<div>
+<div class="text-headline-lg text-secondary">7</div>
+<div class="text-xs text-on-surface-variant mt-1">Quarantined</div>
+</div>
+</div>
+<!-- Card 6 -->
+<div class="bg-surface-container-lowest p-4 rounded-xl shadow-sm flex flex-col justify-between">
+<div class="flex items-center justify-between text-on-surface-variant mb-2">
+<span class="text-label-sm uppercase tracking-wider">Pending Req.</span>
+<span class="material-symbols-outlined text-tertiary text-[20px]">inbox</span>
+</div>
+<div>
+<div class="text-headline-lg text-tertiary">12</div>
+<div class="text-xs text-on-surface-variant mt-1">Awaiting approval</div>
+</div>
+</div>
+</div>
+<!-- Charts & Visualizations Section -->
+<div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+<!-- Bar Chart: Monthly Stock In vs Stock Out -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm lg:col-span-2 flex flex-col justify-between">
+<div class="flex items-center justify-between mb-4">
+<div>
+<h3 class="text-headline-md text-on-surface">Monthly Stock In vs Stock Out</h3>
+<p class="text-body-sm text-on-surface-variant">Volume movement over past 6 months</p>
+</div>
+<div class="flex items-center gap-4 text-xs font-label-md">
+<span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-primary-orange rounded-sm"></span> Stock In</span>
+<span class="flex items-center gap-1.5"><span class="w-3 h-3 bg-secondary rounded-sm"></span> Stock Out</span>
+</div>
+</div>
+<!-- Custom SVG Bar Chart Mock -->
+<div class="h-48 w-full flex items-end justify-between gap-4 pt-6 px-2">
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full flex items-end justify-center gap-1 h-36">
+<div class="w-4 bg-primary-orange rounded-t" style="height: 80%;"></div>
+<div class="w-4 bg-secondary rounded-t" style="height: 60%;"></div>
+</div>
+<span class="text-xs text-on-surface-variant">Nov</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full flex items-end justify-center gap-1 h-36">
+<div class="w-4 bg-primary-orange rounded-t" style="height: 65%;"></div>
+<div class="w-4 bg-secondary rounded-t" style="height: 70%;"></div>
+</div>
+<span class="text-xs text-on-surface-variant">Dec</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full flex items-end justify-center gap-1 h-36">
+<div class="w-4 bg-primary-orange rounded-t" style="height: 90%;"></div>
+<div class="w-4 bg-secondary rounded-t" style="height: 85%;"></div>
+</div>
+<span class="text-xs text-on-surface-variant">Jan</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full flex items-end justify-center gap-1 h-36">
+<div class="w-4 bg-primary-orange rounded-t" style="height: 75%;"></div>
+<div class="w-4 bg-secondary rounded-t" style="height: 60%;"></div>
+</div>
+<span class="text-xs text-on-surface-variant">Feb</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full flex items-end justify-center gap-1 h-36">
+<div class="w-4 bg-primary-orange rounded-t" style="height: 95%;"></div>
+<div class="w-4 bg-secondary rounded-t" style="height: 90%;"></div>
+</div>
+<span class="text-xs text-on-surface-variant">Mar</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-2 h-full justify-end">
+<div class="w-full flex items-end justify-center gap-1 h-36">
+<div class="w-4 bg-primary-orange rounded-t" style="height: 85%;"></div>
+<div class="w-4 bg-secondary rounded-t" style="height: 75%;"></div>
+</div>
+<span class="text-xs text-on-surface-variant">Apr</span>
+</div>
+</div>
+</div>
+<!-- Line Chart: Monthly Consumption Trend -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<h3 class="text-headline-md text-on-surface">Consumption Trend</h3>
+<p class="text-body-sm text-on-surface-variant">Average daily unit draw</p>
+</div>
+<div class="h-44 w-full relative flex items-center justify-center">
+<!-- SVG Sparkline Mock -->
+<svg class="w-full h-32 overflow-visible" viewbox="0 0 300 100">
+<path d="M 0,80 Q 50,40 100,60 T 200,30 T 300,10" fill="none" stroke="#f97316" stroke-width="3"></path>
+<path d="M 0,80 Q 50,40 100,60 T 200,30 T 300,10 L 300,100 L 0,100 Z" fill="url(#grad)" opacity="0.1"></path>
+<defs>
+<lineargradient id="grad" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" stop-color="#f97316"></stop>
+<stop offset="100%" stop-color="#f97316" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+<div class="flex justify-between text-xs text-on-surface-variant">
+<span>Nov</span>
+<span>Dec</span>
+<span>Jan</span>
+<span>Feb</span>
+<span>Mar</span>
+<span>Apr</span>
+</div>
+</div>
+<!-- Donut Chart: Inventory Value by Category -->
+<div class="bg-surface-container-lowest p-6 rounded-xl shadow-sm flex flex-col justify-between">
+<div>
+<h3 class="text-headline-md text-on-surface">Value by Category</h3>
+<p class="text-body-sm text-on-surface-variant">Distribution across sectors</p>
+</div>
+<div class="flex items-center justify-center py-4">
+<div class="w-32 h-32 rounded-full border-8 border-primary-orange border-t-secondary border-r-tertiary flex items-center justify-center relative">
+<div class="text-center">
+<span class="text-xs font-headline-md text-on-surface">4 Sectors</span>
+</div>
+</div>
+</div>
+<div class="space-y-1 text-xs">
+<div class="flex justify-between"><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-primary-orange"></span> Electronics</span><span class="font-data-tabular">45%</span></div>
+<div class="flex justify-between"><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-secondary"></span> Raw Materials</span><span class="font-data-tabular">30%</span></div>
+<div class="flex justify-between"><span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-tertiary"></span> Hardware</span><span class="font-data-tabular">25%</span></div>
+</div>
+</div>
+</div>
+<!-- Bottom Section: Data Tables -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+<!-- Table 1: Recent Transactions -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="p-6 border-b border-table-border flex items-center justify-between">
+<div>
+<h3 class="text-headline-md text-on-surface">Recent Transactions</h3>
+<p class="text-body-sm text-on-surface-variant">Latest warehouse stock movements</p>
+</div>
+<button class="text-primary text-label-md hover:underline">View All</button>
+</div>
+<div class="overflow-x-auto flex-1">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant text-label-sm border-b border-table-border">
+<th class="p-3 font-medium">Tx Number</th>
+<th class="p-3 font-medium">Type</th>
+<th class="p-3 font-medium">Date</th>
+<th class="p-3 font-medium">Item</th>
+<th class="p-3 font-medium text-right">Qty</th>
+<th class="p-3 font-medium">Status</th>
+</tr>
+</thead>
+<tbody class="text-body-sm divide-y divide-table-border">
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="p-3 font-data-tabular font-medium text-primary">TRX-89241</td>
+<td class="p-3"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded text-xs font-medium">Stock In</span></td>
+<td class="p-3 text-on-surface-variant font-data-tabular">2023-10-24</td>
+<td class="p-3">Industrial Sensor v2</td>
+<td class="p-3 text-right font-data-tabular">+150</td>
+<td class="p-3"><span class="text-emerald-700 font-medium text-xs">Completed</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="p-3 font-data-tabular font-medium text-primary">TRX-89240</td>
+<td class="p-3"><span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-xs font-medium">Stock Out</span></td>
+<td class="p-3 text-on-surface-variant font-data-tabular">2023-10-24</td>
+<td class="p-3">Copper Wiring 50m</td>
+<td class="p-3 text-right font-data-tabular">-12</td>
+<td class="p-3"><span class="text-amber-700 font-medium text-xs">Pending</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="p-3 font-data-tabular font-medium text-primary">TRX-89239</td>
+<td class="p-3"><span class="px-2 py-0.5 bg-blue-100 text-blue-800 rounded text-xs font-medium">Transfer</span></td>
+<td class="p-3 text-on-surface-variant font-data-tabular">2023-10-23</td>
+<td class="p-3">Hydraulic Valve A</td>
+<td class="p-3 text-right font-data-tabular">5</td>
+<td class="p-3"><span class="text-primary font-medium text-xs">Approved</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="p-3 font-data-tabular font-medium text-primary">TRX-89238</td>
+<td class="p-3"><span class="px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded text-xs font-medium">Stock In</span></td>
+<td class="p-3 text-on-surface-variant font-data-tabular">2023-10-23</td>
+<td class="p-3">Steel Bracket 4inch</td>
+<td class="p-3 text-right font-data-tabular">+500</td>
+<td class="p-3"><span class="text-emerald-700 font-medium text-xs">Completed</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="p-3 font-data-tabular font-medium text-primary">TRX-89237</td>
+<td class="p-3"><span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-xs font-medium">Stock Out</span></td>
+<td class="p-3 text-on-surface-variant font-data-tabular">2023-10-22</td>
+<td class="p-3">LED Panel 60W</td>
+<td class="p-3 text-right font-data-tabular">-45</td>
+<td class="p-3"><span class="text-emerald-700 font-medium text-xs">Completed</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Table 2: Low Stock Items -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm overflow-hidden flex flex-col">
+<div class="p-6 border-b border-table-border flex items-center justify-between">
+<div>
+<h3 class="text-headline-md text-on-surface">Low Stock Alerts</h3>
+<p class="text-body-sm text-on-surface-variant">Items requiring immediate reorder attention</p>
+</div>
+<button class="bg-primary-orange text-white px-3 py-1.5 rounded-lg text-label-md hover:bg-primary transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">add_shopping_cart</span> Batch Order
+        </button>
+</div>
+<div class="overflow-x-auto flex-1">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant text-label-sm border-b border-table-border">
+<th class="p-3 font-medium">Item Code</th>
+<th class="p-3 font-medium">Item Name</th>
+<th class="p-3 font-medium text-right">Current</th>
+<th class="p-3 font-medium text-right">Min</th>
+<th class="p-3 font-medium text-right">Rec. Order</th>
+<th class="p-3 font-medium">Status</th>
+</tr>
+</thead>
+<tbody class="text-body-sm divide-y divide-table-border">
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="p-3 font-data-tabular text-on-surface-variant">SKU-4091</td>
+<td class="p-3 font-medium">Safety Valve 2"</td>
+<td class="p-3 text-right font-data-tabular text-error font-medium">2</td>
+<td class="p-3 text-right font-data-tabular">10</td>
+<td class="p-3 text-right font-data-tabular font-medium text-primary">50</td>
+<td class="p-3"><span class="px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs font-medium">Critical</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="p-3 font-data-tabular text-on-surface-variant">SKU-3102</td>
+<td class="p-3 font-medium">High Pressure Hose</td>
+<td class="p-3 text-right font-data-tabular text-amber-600 font-medium">5</td>
+<td class="p-3 text-right font-data-tabular">15</td>
+<td class="p-3 text-right font-data-tabular font-medium text-primary">30</td>
+<td class="p-3"><span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-xs font-medium">Warning</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="p-3 font-data-tabular text-on-surface-variant">SKU-1089</td>
+<td class="p-3 font-medium">Control Board PCB</td>
+<td class="p-3 text-right font-data-tabular text-error font-medium">1</td>
+<td class="p-3 text-right font-data-tabular">8</td>
+<td class="p-3 text-right font-data-tabular font-medium text-primary">20</td>
+<td class="p-3"><span class="px-2 py-0.5 bg-red-100 text-red-800 rounded text-xs font-medium">Critical</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="p-3 font-data-tabular text-on-surface-variant">SKU-5521</td>
+<td class="p-3 font-medium">Gasket Seal Ring</td>
+<td class="p-3 text-right font-data-tabular text-amber-600 font-medium">12</td>
+<td class="p-3 text-right font-data-tabular">25</td>
+<td class="p-3 text-right font-data-tabular font-medium text-primary">100</td>
+<td class="p-3"><span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-xs font-medium">Warning</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="p-3 font-data-tabular text-on-surface-variant">SKU-9023</td>
+<td class="p-3 font-medium">Thermal Paste 50g</td>
+<td class="p-3 text-right font-data-tabular text-amber-600 font-medium">4</td>
+<td class="p-3 text-right font-data-tabular">10</td>
+<td class="p-3 text-right font-data-tabular font-medium text-primary">40</td>
+<td class="p-3"><span class="px-2 py-0.5 bg-amber-100 text-amber-800 rounded text-xs font-medium">Warning</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div></main></div></body></html>
