@@ -39,7 +39,7 @@
                     <div class="flex items-center justify-between pb-2 border-b border-border">
                         <div class="flex items-center gap-2">
                             <h2 class="text-xs font-semibold text-text-primary tracking-tight">{{ $column['title'] }}</h2>
-                            <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold border {{ $columnStyles[$column['id']]['badge'] ?? 'bg-slate-100 text-slate-700' }}">
+                            <span class="rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums border {{ $columnStyles[$column['id']]['badge'] ?? 'bg-slate-100 text-slate-700' }}">
                                 {{ $column['count'] ?? count($column['items'] ?? []) }}
                             </span>
                         </div>
@@ -51,13 +51,13 @@
                             <article class="rounded-lg border border-border bg-surface p-3 shadow-xs hover:shadow-sm transition-shadow">
                                 <div class="flex items-center justify-between">
                                     @can('work-orders.view')
-                                        <a href="{{ route('work-orders.show', $item['id']) }}" class="font-mono text-[11px] font-bold text-text-primary hover:text-accent hover:underline">
+                                        <a href="{{ route('work-orders.show', $item['id']) }}" class="font-mono text-[11px] font-bold text-text-primary hover:text-accent-text hover:underline">
                                             {{ $item['wo_number'] }}
                                         </a>
                                     @else
                                         <span class="font-mono text-[11px] font-bold text-text-primary">{{ $item['wo_number'] }}</span>
                                     @endcan
-                                    <span class="rounded px-1.5 py-0.5 text-[9px] uppercase tracking-wide {{ $priorityBadges[$item['priority']] ?? 'bg-slate-100 text-slate-600' }}">
+                                    <span class="rounded px-1.5 py-0.5 text-[11px] uppercase tracking-wide {{ $priorityBadges[$item['priority']] ?? 'bg-slate-100 text-slate-600' }}">
                                         {{ $item['priority_label'] }}
                                     </span>
                                 </div>
@@ -74,7 +74,7 @@
                                         <span class="truncate">{{ $item['assignee'] }}</span>
                                     </div>
                                     @if (!empty($item['incident_number']))
-                                        <div class="flex items-center gap-1.5 pt-0.5 text-accent font-medium">
+                                        <div class="flex items-center gap-1.5 pt-0.5 text-accent-text font-medium">
                                             <svg class="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                                             <span class="font-mono text-[10px]">Inc: {{ $item['incident_number'] }}</span>
                                         </div>
@@ -86,7 +86,7 @@
                                     <div class="mt-3 pt-2 border-t border-border flex items-center justify-between text-[11px]">
                                         <span class="text-text-secondary text-[10px]">{{ $item['created_at'] }}</span>
                                         <details class="relative">
-                                            <summary class="cursor-pointer rounded px-1.5 py-0.5 font-semibold text-accent hover:bg-surface-muted list-none select-none">
+                                            <summary class="cursor-pointer rounded px-1.5 py-0.5 font-semibold text-accent-text hover:bg-surface-muted list-none select-none">
                                                 Move &rsaquo;
                                             </summary>
                                             <div class="absolute right-0 bottom-full mb-1 z-20 w-44 rounded-md border border-border bg-surface py-1 shadow-lg text-xs">

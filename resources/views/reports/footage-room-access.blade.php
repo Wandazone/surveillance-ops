@@ -24,7 +24,7 @@
                 @foreach (['daily' => 'Daily Report', 'weekly' => 'Weekly Report', 'monthly' => 'Monthly Report', 'yearly' => 'Yearly Report'] as $key => $label)
                     <a href="{{ route('reports.footage-room-access', ['period' => $key]) }}" @class([
                         'rounded-md px-3.5 py-1.5 text-xs font-semibold transition',
-                        'bg-accent text-white shadow-xs' => $period === $key,
+                        'bg-accent-solid text-white shadow-xs' => $period === $key,
                         'text-text-secondary hover:bg-surface-muted hover:text-text-primary' => $period !== $key,
                     ])>
                         {{ $label }}
@@ -132,7 +132,7 @@
                                 <span class="font-semibold text-text-primary">{{ $item['name'] }}</span>
                                 <span class="ml-2 rounded bg-surface px-1.5 py-0.5 text-[10px] font-semibold uppercase text-text-secondary">{{ $item['visitor_type'] }}</span>
                             </div>
-                            <span class="font-mono font-bold text-accent">{{ $item['visits_count'] }} visit(s)</span>
+                            <span class="font-mono font-bold text-accent-text">{{ $item['visits_count'] }} visit(s)</span>
                         </div>
                     @empty
                         <p class="text-xs text-text-secondary">No department or company visit records for this period.</p>
@@ -150,7 +150,7 @@
                                 <strong class="ml-1 text-text-primary">{{ $ov->visitor_name }}</strong>
                                 <span class="text-text-secondary">(Overdue since {{ $ov->planned_check_out_at?->format('Y-m-d H:i') }})</span>
                             </div>
-                            <a href="{{ route('room-access.visits.show', $ov) }}" class="font-semibold text-accent hover:underline">Inspect →</a>
+                            <a href="{{ route('room-access.visits.show', $ov) }}" class="font-semibold text-accent-text hover:underline">Inspect →</a>
                         </div>
                     @empty
                     @endforelse
@@ -158,11 +158,11 @@
                     @forelse ($pending_footage->take(5) as $pf)
                         <div class="flex items-center justify-between rounded border border-border bg-surface-muted/50 px-3 py-2">
                             <div>
-                                <span class="font-mono font-bold text-accent">{{ $pf->request_number }}</span>
+                                <span class="font-mono font-bold text-accent-text">{{ $pf->request_number }}</span>
                                 <span class="ml-1 font-medium text-text-primary">{{ $pf->requester_name }}</span>
                                 <span class="ml-1 text-text-secondary">({{ $pf->status->label() }} · {{ $pf->pendingAgingHours() }}h)</span>
                             </div>
-                            <a href="{{ route('footage-requests.show', $pf) }}" class="font-semibold text-accent hover:underline">Open →</a>
+                            <a href="{{ route('footage-requests.show', $pf) }}" class="font-semibold text-accent-text hover:underline">Open →</a>
                         </div>
                     @empty
                         <p class="text-xs text-text-secondary">No pending footage requests.</p>
@@ -181,7 +181,7 @@
                         @forelse ($footage_decision_events as $ev)
                             <div class="rounded border border-border bg-surface-muted/50 px-3 py-2 text-xs">
                                 <div class="flex items-center justify-between">
-                                    <span class="font-mono font-bold text-accent">{{ $ev->footageRequest?->request_number }} — {{ $ev->event_type }}</span>
+                                    <span class="font-mono font-bold text-accent-text">{{ $ev->footageRequest?->request_number }} — {{ $ev->event_type }}</span>
                                     <span class="font-mono text-[10px] text-text-secondary">{{ $ev->created_at?->format('Y-m-d H:i:s') }}</span>
                                 </div>
                                 <p class="mt-0.5 text-text-primary">{{ $ev->notes }}</p>
@@ -199,7 +199,7 @@
                         @forelse ($access_decision_events as $ev)
                             <div class="rounded border border-border bg-surface-muted/50 px-3 py-2 text-xs">
                                 <div class="flex items-center justify-between">
-                                    <span class="font-mono font-bold text-accent">{{ $ev->accessRequest?->request_number }} — {{ $ev->event_type }}</span>
+                                    <span class="font-mono font-bold text-accent-text">{{ $ev->accessRequest?->request_number }} — {{ $ev->event_type }}</span>
                                     <span class="font-mono text-[10px] text-text-secondary">{{ $ev->created_at?->format('Y-m-d H:i:s') }}</span>
                                 </div>
                                 <p class="mt-0.5 text-text-primary">{{ $ev->notes }}</p>

@@ -11,7 +11,7 @@
                 <a href="{{ route('room-access.dashboard') }}" class="rounded-md border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-muted transition">
                     Room Access Monitor
                 </a>
-                <a href="{{ route('public.access-request.create') }}" target="_blank" class="rounded-md bg-accent px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-primary-dark transition">
+                <a href="{{ route('public.access-request.create') }}" target="_blank" class="rounded-md bg-accent-solid px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-accent-solid-hover transition">
                     + New Access Request
                 </a>
             </div>
@@ -42,7 +42,7 @@
                     </select>
                 </div>
                 <div class="flex items-end gap-2">
-                    <button type="submit" class="rounded-md bg-accent px-4 py-1.5 text-xs font-semibold text-white hover:bg-primary-dark transition cursor-pointer">
+                    <button type="submit" class="rounded-md bg-accent-solid px-4 py-1.5 text-xs font-semibold text-white hover:bg-accent-solid-hover transition cursor-pointer">
                         Filter
                     </button>
                     <a href="{{ route('room-access.requests.index') }}" class="rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-medium text-text-secondary hover:bg-surface-muted transition">
@@ -70,7 +70,7 @@
                     <tbody class="divide-y divide-border">
                         @forelse ($accessRequests as $req)
                             <tr class="hover:bg-surface-muted/60 transition">
-                                <td class="px-4 py-3 font-mono font-semibold text-accent">
+                                <td class="px-4 py-3 font-mono font-semibold text-accent-text">
                                     <a href="{{ route('room-access.requests.show', $req) }}" class="hover:underline">{{ $req->request_number }}</a>
                                 </td>
                                 <td class="px-4 py-3">

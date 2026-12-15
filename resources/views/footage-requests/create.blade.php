@@ -142,7 +142,7 @@
                 <a href="{{ route('footage-requests.index') }}" class="rounded-md border border-border bg-surface px-4 py-2 text-xs font-semibold text-text-secondary hover:bg-surface-muted transition">
                     Cancel
                 </a>
-                <button type="submit" class="rounded-md bg-accent px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-primary-dark transition cursor-pointer">
+                <button type="submit" class="rounded-md bg-accent-solid px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-accent-solid-hover transition cursor-pointer">
                     Submit Footage Request
                 </button>
             </div>

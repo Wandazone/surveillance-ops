@@ -1,5 +1,5 @@
 <x-layouts.guest title="Login">
-    <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary-dark">Secure access</p>
+    <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-accent-text">Secure access</p>
     <h2 class="mt-2 text-2xl font-semibold tracking-tight text-text-primary">Welcome back</h2>
     <p class="mt-2 text-[13px] text-text-secondary">Use your organization account to continue.</p>
 
@@ -22,7 +22,7 @@
             Remember me
         </label>
 
-        <button class="w-full rounded-md bg-accent px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm shadow-orange-950/20 transition hover:bg-primary-dark focus:outline-none focus:ring-2 focus:ring-accent/30 cursor-pointer" type="submit">Login</button>
+        <button class="w-full rounded-md bg-accent-solid px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm shadow-orange-950/20 transition-colors hover:bg-accent-solid-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring/40 cursor-pointer" type="submit">Login</button>
     </form>
 
     @if (app()->environment('local', 'testing') || config('app.debug'))

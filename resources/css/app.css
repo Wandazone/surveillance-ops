@@ -19,14 +19,17 @@
     --color-text-secondary: #525866;
     --color-border: #e2e8f0;
     --color-accent: #f97316;
+    --color-accent-text: #c2410c;
+    --color-accent-solid: #c2410c;
+    --color-accent-solid-hover: #9a3412;
     --color-success: #16a34a;
     --color-warning: #d97706;
     --color-danger: #dc2626;
     --color-info: #2563eb;
     --color-focus-ring: #f97316;
 
-    --color-primary: #f97316;
-    --color-primary-dark: #c2410c;
+    --color-primary: #c2410c;
+    --color-primary-dark: #9a3412;
     --color-sidebar: #181824;
     --color-canvas: var(--color-background);
     --color-ink: var(--color-text-primary);
@@ -40,14 +43,17 @@
     --color-text-secondary: #94a3b8;
     --color-border: #2a3042;
     --color-accent: #fb923c;
+    --color-accent-text: #fb923c;
+    --color-accent-solid: #c2410c;
+    --color-accent-solid-hover: #9a3412;
     --color-success: #22c55e;
     --color-warning: #f59e0b;
     --color-danger: #ef4444;
     --color-info: #3b82f6;
     --color-focus-ring: #fb923c;
 
-    --color-primary: #f97316;
-    --color-primary-dark: #fb923c;
+    --color-primary: #c2410c;
+    --color-primary-dark: #9a3412;
     --color-sidebar: #11131c;
     --color-canvas: var(--color-background);
     --color-ink: var(--color-text-primary);
@@ -66,6 +72,9 @@
     --color-text-secondary: var(--color-text-secondary);
     --color-border: var(--color-border);
     --color-accent: var(--color-accent);
+    --color-accent-text: var(--color-accent-text);
+    --color-accent-solid: var(--color-accent-solid);
+    --color-accent-solid-hover: var(--color-accent-solid-hover);
     --color-success: var(--color-success);
     --color-warning: var(--color-warning);
     --color-danger: var(--color-danger);
@@ -104,6 +113,11 @@
         font-family: var(--font-heading);
         font-optical-sizing: auto;
         letter-spacing: -0.02em;
+        text-wrap: balance;
+    }
+
+    [id] {
+        scroll-margin-top: 5.5rem;
     }
 
     h1 {
@@ -169,6 +183,13 @@
     summary,
     a {
         -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+    }
+
+    input,
+    select,
+    textarea {
+        touch-action: manipulation;
     }
 
     a:focus-visible,
@@ -228,6 +249,11 @@
     html.dark main textarea {
         background-color: var(--color-surface-muted);
         border-color: var(--color-border);
+        color: var(--color-text-primary);
+    }
+
+    html.dark select option {
+        background-color: var(--color-surface);
         color: var(--color-text-primary);
     }
 
@@ -320,4 +346,9 @@
         font-weight: 400;
         line-height: 1.4;
     }
+}
+
+html.dark .text-primary,
+html.dark .hover\:text-primary:hover {
+    color: var(--color-accent-text);
 }

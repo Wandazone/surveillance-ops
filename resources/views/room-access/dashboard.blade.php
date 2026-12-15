@@ -18,7 +18,7 @@
                 <a href="{{ route('room-access.visits.index') }}" class="rounded-md border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-primary hover:bg-surface-muted transition">
                     Room Visit Log
                 </a>
-                <a href="#walkin-registration-panel" class="rounded-md bg-accent px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-primary-dark transition">
+                <a href="#walkin-registration-panel" class="rounded-md bg-accent-solid px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-accent-solid-hover transition">
                     + Register Walk-in
                 </a>
             </div>
@@ -107,7 +107,7 @@
                             <div class="flex flex-wrap items-start justify-between gap-2">
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <a href="{{ route('room-access.visits.show', $log) }}" class="font-mono font-bold text-accent hover:underline">{{ $log->visit_log_number }}</a>
+                                        <a href="{{ route('room-access.visits.show', $log) }}" class="font-mono font-bold text-accent-text hover:underline">{{ $log->visit_log_number }}</a>
                                         <span class="font-bold text-text-primary">{{ $log->visitor_name }}</span>
                                         <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $log->status->badgeClass() }}">
                                             {{ $log->status->label() }}
@@ -155,7 +155,7 @@
                             <div class="flex flex-wrap items-start justify-between gap-2">
                                 <div>
                                     <div class="flex items-center gap-2">
-                                        <a href="{{ route('room-access.visits.show', $log) }}" class="font-mono font-bold text-accent hover:underline">{{ $log->visit_log_number }}</a>
+                                        <a href="{{ route('room-access.visits.show', $log) }}" class="font-mono font-bold text-accent-text hover:underline">{{ $log->visit_log_number }}</a>
                                         <span class="font-bold text-text-primary">{{ $log->visitor_name }}</span>
                                         @if ($log->accessRequest)
                                             <span class="font-mono text-[10px] text-text-secondary">({{ $log->accessRequest->request_number }})</span>
@@ -198,7 +198,7 @@
                     @foreach ($pending_walk_ins as $walkIn)
                         <div class="flex flex-wrap items-center justify-between gap-3 rounded-md border border-amber-300 bg-surface p-3 text-xs dark:border-amber-800">
                             <div>
-                                <a href="{{ route('room-access.visits.show', $walkIn) }}" class="font-mono font-bold text-accent hover:underline">{{ $walkIn->visit_log_number }}</a>
+                                <a href="{{ route('room-access.visits.show', $walkIn) }}" class="font-mono font-bold text-accent-text hover:underline">{{ $walkIn->visit_log_number }}</a>
                                 <strong class="ml-1 text-text-primary">{{ $walkIn->visitor_name }}</strong>
                                 ({{ $walkIn->department_or_company }}) — Host: {{ $walkIn->host_pic_name }}
                                 <p class="mt-0.5 text-[11px] text-text-secondary">Justification: {{ $walkIn->walk_in_justification }}</p>
@@ -281,7 +281,7 @@
                             <input type="checkbox" name="immediate_check_in" value="1" checked class="rounded border-border text-accent">
                             Immediate Check-in (If authorized)
                         </label>
-                        <button type="submit" class="rounded-md bg-accent px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-primary-dark transition cursor-pointer">
+                        <button type="submit" class="rounded-md bg-accent-solid px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-accent-solid-hover transition cursor-pointer">
                             Register Walk-in Visitor
                         </button>
                     </div>

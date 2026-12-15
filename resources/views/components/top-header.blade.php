@@ -21,13 +21,13 @@
         </button>
 
         <nav aria-label="Breadcrumb" class="hidden items-center gap-2 truncate font-body text-[13px] sm:flex">
-            <a href="{{ route('dashboard') }}" class="font-heading font-bold text-text-primary hover:text-accent transition-colors">SRV Operation</a>
+            <a href="{{ route('dashboard') }}" class="font-heading font-bold text-text-primary hover:text-accent-text transition-colors">SRV Operation</a>
             @foreach ($breadcrumbs as $label => $url)
                 <svg class="size-3.5 shrink-0 text-text-secondary/60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
                 @if ($url)
-                    <a class="truncate text-text-secondary hover:text-accent transition-colors" href="{{ $url }}">{{ $label }}</a>
+                    <a class="truncate text-text-secondary hover:text-accent-text transition-colors" href="{{ $url }}">{{ $label }}</a>
                 @else
-                    <span class="truncate font-medium text-primary-dark" aria-current="page">{{ $label }}</span>
+                    <span class="truncate font-medium text-accent-text" aria-current="page">{{ $label }}</span>
                 @endif
             @endforeach
         </nav>
@@ -38,7 +38,7 @@
         <label class="relative hidden items-center md:flex">
             <span class="sr-only">Search operations</span>
             <svg class="pointer-events-none absolute left-3 size-[17px] text-text-secondary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-            <input class="w-64 xl:w-72 rounded-md border border-border bg-surface-muted py-1.5 pl-9 pr-4 text-[13px] text-text-primary outline-none placeholder:text-text-secondary/70 focus:border-accent focus:ring-2 focus:ring-accent/20" type="search" placeholder="Search work orders, incidents, or assets..." disabled title="Global search will be enabled in a later phase">
+            <input class="w-64 xl:w-72 rounded-md border border-border bg-surface-muted py-1.5 pl-9 pr-4 text-[13px] text-text-primary outline-none placeholder:text-text-secondary/70 focus:border-accent focus:ring-2 focus:ring-accent/20" type="search" placeholder="Search work orders, incidents, or assets…" disabled title="Global search will be enabled in a later phase">
         </label>
 
         <button
@@ -63,7 +63,7 @@
 
         <details class="relative">
             <summary class="flex cursor-pointer list-none items-center gap-2 rounded-md p-1 hover:bg-surface-muted [&::-webkit-details-marker]:hidden" aria-label="User account menu">
-                <span class="flex size-9 items-center justify-center rounded-md bg-accent text-sm font-semibold text-white">{{ str(auth()->user()->name)->substr(0, 1)->upper() }}</span>
+                <span class="flex size-9 items-center justify-center rounded-md bg-accent-solid text-sm font-semibold text-white">{{ str(auth()->user()->name)->substr(0, 1)->upper() }}</span>
                 <span class="hidden max-w-32 text-left lg:block">
                     <span class="block truncate text-xs font-semibold text-text-primary">{{ auth()->user()->name }}</span>
                     <span class="block truncate text-[10px] text-text-secondary">{{ auth()->user()->getRoleNames()->join(', ') ?: 'No role assigned' }}</span>

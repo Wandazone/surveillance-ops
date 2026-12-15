@@ -14,7 +14,7 @@
         <header class="border-b border-border bg-surface">
             <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
                 <div class="flex items-center gap-3">
-                    <div class="flex size-9 items-center justify-center rounded-lg bg-accent text-white shadow-xs">
+                    <div class="flex size-9 items-center justify-center rounded-lg bg-accent-solid text-white shadow-xs">
                         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                         </svg>
@@ -24,7 +24,7 @@
                         <p class="text-[11px] text-text-secondary">Check CCTV Operator Room Access Request Status &amp; QR Pass</p>
                     </div>
                 </div>
-                <a href="{{ route('public.access-request.create') }}" class="rounded-md bg-accent px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-primary-dark transition">
+                <a href="{{ route('public.access-request.create') }}" class="rounded-md bg-accent-solid px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-accent-solid-hover transition">
                     + New Access Request
                 </a>
             </div>
@@ -48,7 +48,7 @@
                         <input type="text" id="tracking_token" name="tracking_token" value="{{ $trackingToken }}" required placeholder="16-char reference token" class="mt-1 w-full rounded-md border border-border bg-surface-muted px-3 py-2 font-mono text-xs text-text-primary">
                     </div>
                     <div class="flex items-end">
-                        <button type="submit" class="w-full rounded-md bg-accent px-4 py-2 text-xs font-semibold text-white hover:bg-primary-dark transition cursor-pointer">
+                        <button type="submit" class="w-full rounded-md bg-accent-solid px-4 py-2 text-xs font-semibold text-white hover:bg-accent-solid-hover transition cursor-pointer">
                             Check Status
                         </button>
                     </div>
@@ -66,7 +66,7 @@
                     <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between border-b border-border pb-4">
                         <div>
                             <div class="flex items-center gap-2">
-                                <span class="font-mono text-lg font-bold text-accent">{{ $accessRequest->request_number }}</span>
+                                <span class="font-mono text-lg font-bold text-accent-text">{{ $accessRequest->request_number }}</span>
                                 <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $accessRequest->status->badgeClass() }}">
                                     {{ $accessRequest->status->label() }}
                                 </span>
@@ -123,7 +123,7 @@
                     <div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
                         <div @class([
                             'rounded-md border px-3 py-2.5 text-center text-xs font-semibold',
-                            'border-accent bg-accent/10 text-accent' => $isPendingApproval,
+                            'border-accent bg-accent/10 text-accent-text' => $isPendingApproval,
                             'border-border bg-surface-muted text-text-secondary' => ! $isPendingApproval,
                         ])>
                             <span class="block text-[10px] font-mono opacity-75">Stage 1</span>
@@ -142,7 +142,7 @@
 
                         <div @class([
                             'rounded-md border px-3 py-2.5 text-center text-xs font-semibold',
-                            'border-accent bg-accent/10 text-accent' => $isScheduledStage,
+                            'border-accent bg-accent/10 text-accent-text' => $isScheduledStage,
                             'border-border bg-surface-muted text-text-secondary' => ! $isScheduledStage,
                         ])>
                             <span class="block text-[10px] font-mono opacity-75">Stage 3</span>

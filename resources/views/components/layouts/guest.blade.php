@@ -28,7 +28,7 @@
         <main class="grid min-h-screen lg:grid-cols-[minmax(320px,0.9fr)_minmax(480px,1.1fr)]">
             <section class="hidden bg-sidebar p-10 text-white lg:flex lg:flex-col lg:justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="flex size-11 items-center justify-center rounded-lg bg-accent text-white shadow-sm" aria-hidden="true">
+                    <div class="flex size-11 items-center justify-center rounded-lg bg-accent-solid text-white shadow-sm" aria-hidden="true">
                         <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                             <circle cx="12" cy="13" r="4"/>
@@ -40,11 +40,11 @@
                     </div>
                 </div>
                 <div class="max-w-lg">
-                    <p class="font-body text-[11px] font-semibold uppercase tracking-[0.16em] text-accent">Enterprise Operations</p>
+                    <p class="font-body text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-400">Enterprise Operations</p>
                     <h1 class="mt-4 font-heading text-4xl font-bold leading-tight tracking-tight">Auditable surveillance operations and maintenance workflows.</h1>
                     <p class="mt-5 max-w-md text-sm leading-7 text-slate-400">Role-based access, independent Security &amp; IT incident workflows, corrective maintenance ticketing, and equipment lifecycle tracking.</p>
                 </div>
-                <p class="text-xs text-slate-500">SRV Operation · Authorized personnel access only</p>
+                <p class="text-xs text-slate-400">SRV Operation · Authorized personnel access only</p>
             </section>
             <section class="relative flex items-center justify-center px-4 py-12 sm:px-8">
                 <div class="absolute right-4 top-4 sm:right-8 sm:top-6">
@@ -65,7 +65,7 @@
                 </div>
                 <div class="w-full max-w-md">
                     <div class="mb-8 flex items-center gap-3 lg:hidden">
-                        <div class="flex size-10 items-center justify-center rounded-lg bg-accent text-white" aria-hidden="true">
+                        <div class="flex size-10 items-center justify-center rounded-lg bg-accent-solid text-white" aria-hidden="true">
                             <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
                                 <circle cx="12" cy="13" r="4"/>

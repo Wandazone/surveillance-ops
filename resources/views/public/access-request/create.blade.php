@@ -15,7 +15,7 @@
         <header class="border-b border-border bg-surface">
             <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4 sm:px-6">
                 <div class="flex items-center gap-3">
-                    <div class="flex size-9 items-center justify-center rounded-lg bg-accent text-white shadow-xs">
+                    <div class="flex size-9 items-center justify-center rounded-lg bg-accent-solid text-white shadow-xs">
                         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                         </svg>
@@ -30,7 +30,7 @@
                         Track Request Status
                     </a>
                     @auth
-                        <a href="{{ route('dashboard') }}" class="rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-dark transition">
+                        <a href="{{ route('dashboard') }}" class="rounded-md bg-accent-solid px-3 py-1.5 text-xs font-semibold text-white hover:bg-accent-solid-hover transition">
                             Internal Dashboard
                         </a>
                     @endauth
@@ -53,14 +53,14 @@
             <div class="mb-6 grid grid-cols-2 gap-3 rounded-lg border border-border bg-surface p-1.5 shadow-2xs">
                 <a href="{{ route('public.access-request.create', ['type' => 'internal']) }}" @class([
                     'rounded-md px-4 py-2.5 text-center text-xs font-bold transition',
-                    'bg-accent text-white shadow-xs' => $activeTab === 'internal',
+                    'bg-accent-solid text-white shadow-xs' => $activeTab === 'internal',
                     'text-text-secondary hover:bg-surface-muted hover:text-text-primary' => $activeTab !== 'internal',
                 ])>
                     A. Internal Request (Employees &amp; Internal Staff)
                 </a>
                 <a href="{{ route('public.access-request.create', ['type' => 'external']) }}" @class([
                     'rounded-md px-4 py-2.5 text-center text-xs font-bold transition',
-                    'bg-accent text-white shadow-xs' => $activeTab === 'external',
+                    'bg-accent-solid text-white shadow-xs' => $activeTab === 'external',
                     'text-text-secondary hover:bg-surface-muted hover:text-text-primary' => $activeTab !== 'external',
                 ])>
                     B. External Request (Contractors, Vendors &amp; Guests)
@@ -139,7 +139,7 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-3 border-t border-border pt-4">
-                        <button type="submit" class="rounded-md bg-accent px-5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-primary-dark transition cursor-pointer">
+                        <button type="submit" class="rounded-md bg-accent-solid px-5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-accent-solid-hover transition cursor-pointer">
                             Submit Internal Access Request
                         </button>
                     </div>
@@ -216,7 +216,7 @@
                     </div>
 
                     <div class="flex items-center justify-end gap-3 border-t border-border pt-4">
-                        <button type="submit" class="rounded-md bg-accent px-5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-primary-dark transition cursor-pointer">
+                        <button type="submit" class="rounded-md bg-accent-solid px-5 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-accent-solid-hover transition cursor-pointer">
                             Submit External Access Request
                         </button>
                     </div>

@@ -9,7 +9,7 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
                 <div class="flex items-center gap-2">
-                    <span class="font-mono text-lg font-bold text-accent">{{ $accessRequest->request_number }}</span>
+                    <span class="font-mono text-lg font-bold text-accent-text">{{ $accessRequest->request_number }}</span>
                     <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $currentStatus->badgeClass() }}">
                         {{ $currentStatus->label() }}
                     </span>
@@ -17,7 +17,7 @@
                 <h1 class="mt-1 text-xl font-bold text-text-primary">{{ $accessRequest->requester_name }} ({{ strtoupper($accessRequest->requester_type) }})</h1>
                 <p class="mt-0.5 text-xs text-text-secondary">
                     Public Tracking Reference: <code class="rounded bg-surface-muted px-2 py-0.5 font-mono font-bold text-text-primary">{{ $accessRequest->tracking_token }}</code>
-                    · <a href="{{ route('public.access-request.track', ['request_number' => $accessRequest->request_number, 'tracking_token' => $accessRequest->tracking_token]) }}" target="_blank" class="text-accent hover:underline">Open Public Status Page ↗</a>
+                    · <a href="{{ route('public.access-request.track', ['request_number' => $accessRequest->request_number, 'tracking_token' => $accessRequest->tracking_token]) }}" target="_blank" class="text-accent-text hover:underline">Open Public Status Page ↗</a>
                 </p>
             </div>
 
@@ -67,7 +67,7 @@
                         </div>
                         <div>
                             <dt class="font-semibold text-text-secondary">Waktu Kunjungan ke Ruangan CCTV</dt>
-                            <dd class="mt-0.5 font-mono font-bold text-accent">
+                            <dd class="mt-0.5 font-mono font-bold text-accent-text">
                                 {{ $accessRequest->planned_check_in_at?->format('d M Y, H:i') }} → {{ $accessRequest->planned_check_out_at?->format('d M Y, H:i') }} WIB
                             </dd>
                         </div>
@@ -97,11 +97,11 @@
                             @foreach ($accessRequest->visitLogs as $vl)
                                 <div class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-border bg-surface-muted/50 px-3 py-2 text-xs">
                                     <div>
-                                        <a href="{{ route('room-access.visits.show', $vl) }}" class="font-mono font-bold text-accent hover:underline">{{ $vl->visit_log_number }}</a>
+                                        <a href="{{ route('room-access.visits.show', $vl) }}" class="font-mono font-bold text-accent-text hover:underline">{{ $vl->visit_log_number }}</a>
                                         <span class="ml-1 font-semibold text-text-primary">{{ $vl->visitor_name }}</span>
                                         <span class="ml-2 inline-flex rounded-full px-2 py-0.5 text-[10px] font-semibold {{ $vl->status->badgeClass() }}">{{ $vl->status->label() }}</span>
                                     </div>
-                                    <a href="{{ route('room-access.visits.show', $vl) }}" class="text-xs font-semibold text-accent hover:underline">Manage Visit →</a>
+                                    <a href="{{ route('room-access.visits.show', $vl) }}" class="text-xs font-semibold text-accent-text hover:underline">Manage Visit →</a>
                                 </div>
                             @endforeach
                         </div>
@@ -117,7 +117,7 @@
                         @foreach ($accessRequest->events as $ev)
                             <div class="flex items-start justify-between gap-4 rounded border border-border bg-surface-muted/50 px-3 py-2 text-xs">
                                 <div>
-                                    <span class="font-mono font-bold uppercase text-accent">{{ $ev->event_type }}</span>
+                                    <span class="font-mono font-bold uppercase text-accent-text">{{ $ev->event_type }}</span>
                                     <p class="mt-0.5 text-text-primary">{{ $ev->notes }}</p>
                                     <p class="text-[11px] text-text-secondary">By: {{ $ev->actor_name ?: ($ev->actor?->name ?: 'System') }}</p>
                                 </div>
@@ -178,7 +178,7 @@
                                 <textarea name="notes" rows="2" placeholder="Catatan persetujuan atau alasan penolakan..." class="mt-1 w-full rounded-md border border-border bg-surface-muted px-3 py-2 text-xs text-text-primary"></textarea>
                             </div>
 
-                            <button type="submit" class="w-full rounded-md bg-accent px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-primary-dark transition cursor-pointer">
+                            <button type="submit" class="w-full rounded-md bg-accent-solid px-4 py-2.5 text-xs font-semibold text-white shadow-xs hover:bg-accent-solid-hover transition cursor-pointer">
                                 Submit Operator Decision &amp; Kirim Notifikasi
                             </button>
                         </form>
@@ -201,7 +201,7 @@
                             <label class="block text-xs font-semibold text-text-primary">Catatan Tambahan (Opsional)</label>
                             <textarea name="custom_notes" rows="2" placeholder="Tambahan pesan atau instruksi untuk pemohon..." class="mt-1 w-full rounded-md border border-border bg-surface-muted px-3 py-2 text-xs text-text-primary"></textarea>
                         </div>
-                        <button type="submit" class="w-full rounded-md border border-accent bg-accent/10 px-4 py-2 text-xs font-semibold text-accent hover:bg-accent hover:text-white transition cursor-pointer">
+                        <button type="submit" class="w-full rounded-md border border-accent bg-accent/10 px-4 py-2 text-xs font-semibold text-accent-text hover:bg-accent-solid hover:text-white transition cursor-pointer">
                             ✉️ Kirim Notifikasi &amp; Jadwal Kunjungan ke Email
                         </button>
                     </form>

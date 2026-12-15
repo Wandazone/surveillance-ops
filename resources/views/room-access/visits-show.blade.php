@@ -8,7 +8,7 @@
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
             <div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="font-mono text-lg font-bold text-accent">{{ $visitLog->visit_log_number }}</span>
+                    <span class="font-mono text-lg font-bold text-accent-text">{{ $visitLog->visit_log_number }}</span>
                     <span class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold {{ $currentStatus->badgeClass() }}">
                         {{ $currentStatus->label() }}
                     </span>
@@ -38,7 +38,7 @@
                             <dt class="font-semibold text-text-secondary">Linked Access Request ID</dt>
                             <dd class="mt-0.5 font-mono text-text-primary">
                                 @if ($visitLog->accessRequest)
-                                    <a href="{{ route('room-access.requests.show', $visitLog->accessRequest) }}" class="text-accent hover:underline">{{ $visitLog->accessRequest->request_number }}</a>
+                                    <a href="{{ route('room-access.requests.show', $visitLog->accessRequest) }}" class="text-accent-text hover:underline">{{ $visitLog->accessRequest->request_number }}</a>
                                 @else
                                     Walk-in (No prior Access Request)
                                 @endif
@@ -111,7 +111,7 @@
                         @foreach ($visitLog->events as $ev)
                             <div class="flex items-start justify-between gap-4 rounded border border-border bg-surface-muted/50 px-3 py-2 text-xs">
                                 <div>
-                                    <span class="font-mono font-bold uppercase text-accent">{{ $ev->event_type }}</span>
+                                    <span class="font-mono font-bold uppercase text-accent-text">{{ $ev->event_type }}</span>
                                     <p class="mt-0.5 text-text-primary">{{ $ev->notes }}</p>
                                     <p class="text-[11px] text-text-secondary">Actor: {{ $ev->actor?->name ?: 'System' }}</p>
                                 </div>
