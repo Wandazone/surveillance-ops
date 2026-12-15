@@ -8,7 +8,7 @@
     <section aria-label="Surveillance Engineer Command Panel" class="space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-surface px-5 py-4 shadow-2xs">
             <div class="flex min-w-0 items-center gap-3.5">
-                <span aria-hidden="true" class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-orange-100 text-accent-text dark:bg-orange-950/60">
+                <span aria-hidden="true" class="flex size-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-accent-text dark:bg-blue-950/60">
                     <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
                 </span>
                 <div class="min-w-0">

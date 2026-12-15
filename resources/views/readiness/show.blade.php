@@ -8,7 +8,7 @@
                 &larr; Kembali ke Daftar
             </a>
             @can('readiness-checks.create')
-                <a href="{{ route('readiness-checks.create') }}" class="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-orange-600 transition-colors">
+                <a href="{{ route('readiness-checks.create') }}" class="rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-primary-dark transition-colors">
                     + New Check
                 </a>
             @endcan
@@ -167,7 +167,7 @@
                                         @if (in_array($wo->status->value, ['submitted', 'assigned', 'in_progress']))
                                             <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
                                                 <span class="text-[11px] text-slate-500">Status: <strong class="uppercase text-slate-700">{{ $wo->status->label() }}</strong></span>
-                                                <a href="{{ route('work-orders.show', $wo) }}" class="inline-flex items-center gap-1 rounded bg-primary px-2.5 py-1 text-xs font-semibold text-white hover:bg-orange-600 transition-colors">
+                                                <a href="{{ route('work-orders.show', $wo) }}" class="inline-flex items-center gap-1 rounded bg-primary px-2.5 py-1 text-xs font-semibold text-white hover:bg-primary-dark transition-colors">
                                                     Follow Up / Kerjakan &rarr;
                                                 </a>
                                             </div>

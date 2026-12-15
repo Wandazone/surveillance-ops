@@ -257,7 +257,7 @@
             <a href="{{ route('technician-tickets.show', $technicianTicket) }}" class="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-300">
                 Cancel
             </a>
-            <button type="submit" class="rounded-lg bg-primary px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-orange-600 transition-colors">
+            <button type="submit" class="rounded-lg bg-primary px-5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-primary-dark transition-colors">
                 Save Corrections & Record Audit Trail
             </button>
         </div>

@@ -144,7 +144,7 @@
                 <a href="{{ route('incidents.index') }}" class="rounded-md border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700">
                     Cancel
                 </a>
-                <button type="submit" class="rounded-md bg-primary px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-orange-600 transition-colors">
+                <button type="submit" class="rounded-md bg-primary px-4 py-2 text-xs font-semibold text-white shadow-sm hover:bg-primary-dark transition-colors">
                     Save Incident
                 </button>
             </div>

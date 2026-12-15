@@ -2,7 +2,7 @@
     <x-page-header title="Shift Roster (Administrasi &amp; Laporan)" description="Roster terencana hanya menjadi referensi laporan. Operator tidak perlu membuat roster untuk melakukan HandOver Shift.">
         <x-slot:actions>
             @can('shift-handovers.create')
-                <a href="{{ route('integrated-handovers.create') }}" class="rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white hover:bg-orange-600">Buka Form HandOver</a>
+                <a href="{{ route('integrated-handovers.create') }}" class="rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white hover:bg-primary-dark">Buka Form HandOver</a>
             @endcan
         </x-slot:actions>
     </x-page-header>
@@ -30,7 +30,7 @@
             <div><label for="shift_officer_id" class="block text-xs font-medium text-slate-700">Petugas</label><select id="shift_officer_id" name="shift_officer_id" required class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs">@foreach (\App\Models\ShiftOfficer::active()->with('team')->orderBy('name')->get() as $officer)<option value="{{ $officer->id }}">{{ $officer->name }} — {{ $officer->team->name }}</option>@endforeach</select></div>
             <div><label for="scheduled_take_time" class="block text-xs font-medium text-slate-700">Scheduled Take Time</label><input id="scheduled_take_time" name="scheduled_take_time" type="datetime-local" required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-xs" /></div>
             <div><label for="scheduled_end_time" class="block text-xs font-medium text-slate-700">Scheduled End Time</label><input id="scheduled_end_time" name="scheduled_end_time" type="datetime-local" required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-xs" /></div>
-            <button class="w-full rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white hover:bg-orange-600" type="submit">Simpan Roster</button>
+            <button class="w-full rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white hover:bg-primary-dark" type="submit">Simpan Roster</button>
         </form></aside>@endcan
     </div>
 </x-layouts.app>

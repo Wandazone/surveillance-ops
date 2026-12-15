@@ -40,7 +40,7 @@
                     </div>
                 </div>
                 <div class="max-w-lg">
-                    <p class="font-body text-[11px] font-semibold uppercase tracking-[0.16em] text-orange-400">Enterprise Operations</p>
+                    <p class="font-body text-[11px] font-semibold uppercase tracking-[0.16em] text-blue-400">Enterprise Operations</p>
                     <h1 class="mt-4 font-heading text-4xl font-bold leading-tight tracking-tight">Auditable surveillance operations and maintenance workflows.</h1>
                     <p class="mt-5 max-w-md text-sm leading-7 text-slate-400">Role-based access, independent Security &amp; IT incident workflows, corrective maintenance ticketing, and equipment lifecycle tracking.</p>
                 </div>

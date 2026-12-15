@@ -482,7 +482,7 @@
 
                         @can('technician-tickets.create')
                             <a href="{{ route('technician-tickets.create', ['incident_id' => $incident->id, 'location_id' => $incident->location_id, 'title' => 'CM: '.$incident->title]) }}"
-                                class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-orange-600 px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-orange-700 transition-colors">
+                                class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-accent-solid px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-accent-solid-hover transition-colors">
                                 <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 4v16m8-8H4"/></svg>
                                 Report CM Ticket
                             </a>
@@ -583,7 +583,7 @@
                         <button type="button" @click="editStakeholder = null" class="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                             Cancel
                         </button>
-                        <button type="submit" class="rounded-md bg-primary px-4 py-1.5 text-xs font-semibold text-white hover:bg-orange-600 transition-colors">
+                        <button type="submit" class="rounded-md bg-primary px-4 py-1.5 text-xs font-semibold text-white hover:bg-primary-dark transition-colors">
                             Save Stakeholder Update
                         </button>
                     </div>
@@ -764,7 +764,7 @@
                         <button type="button" @click="showFootageModal = false" class="rounded-md border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
                             Cancel
                         </button>
-                        <button type="submit" class="rounded-md bg-primary px-4 py-1.5 text-xs font-semibold text-white hover:bg-orange-600 transition-colors">
+                        <button type="submit" class="rounded-md bg-primary px-4 py-1.5 text-xs font-semibold text-white hover:bg-primary-dark transition-colors">
                             Update Footage Info
                         </button>
                     </div>

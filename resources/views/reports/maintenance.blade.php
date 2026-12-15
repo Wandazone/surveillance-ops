@@ -43,7 +43,7 @@
         </div>
         <div class="mt-3 flex justify-end gap-2">
             <a href="{{ route('reports.maintenance') }}" class="rounded border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">Reset</a>
-            <button type="submit" class="rounded bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-orange-600">Apply Filter</button>
+            <button type="submit" class="rounded bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-dark">Apply Filter</button>
         </div>
     </form>
 

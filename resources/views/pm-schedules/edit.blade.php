@@ -221,7 +221,7 @@
                         </p>
                     </div>
 
-                    <button type="button" @click="addLocation()" class="inline-flex items-center gap-1.5 rounded bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-orange-600">
+                    <button type="button" @click="addLocation()" class="inline-flex items-center gap-1.5 rounded bg-primary px-3 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-primary-dark">
                         <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                         </svg>
@@ -328,7 +328,7 @@
 
         <div class="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
             <a href="{{ route('pm-schedules.show', $schedule) }}" class="rounded border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800">Cancel</a>
-            <button type="submit" class="rounded bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600">Save Changes</button>
+            <button type="submit" class="rounded bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary-dark">Save Changes</button>
         </div>
     </form>
 </x-layouts.app>

@@ -244,7 +244,7 @@
                 </div>
 
                 <div class="mt-5 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-4">
-                    <button type="submit" class="rounded-md bg-primary px-4 py-2.5 text-xs font-semibold text-white hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-slate-300"
+                    <button type="submit" class="rounded-md bg-primary px-4 py-2.5 text-xs font-semibold text-white hover:bg-primary-dark disabled:cursor-not-allowed disabled:bg-slate-300"
                             onclick="return confirm('Kirim laporan HandOver Shift ini ke team tujuan? Team tujuan harus melakukan konfirmasi penerimaan (Take Over).')"
                             @disabled(! $canTakeOver)>
                         Buat &amp; Kirim Laporan Handover

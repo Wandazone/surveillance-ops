@@ -190,7 +190,7 @@
                                 <label class="block text-[11px] font-semibold text-slate-700">Installation Notes</label>
                                 <input type="text" name="notes" placeholder="Bench tested, swap completed..." class="mt-1 w-full rounded border border-slate-200 bg-white px-2 py-1.5 text-xs">
                             </div>
-                            <button type="submit" class="w-full rounded bg-primary py-2 text-xs font-semibold text-white hover:bg-orange-600">
+                            <button type="submit" class="w-full rounded bg-primary py-2 text-xs font-semibold text-white hover:bg-primary-dark">
                                 Deduct Stock & Complete Swap
                             </button>
                         </form>

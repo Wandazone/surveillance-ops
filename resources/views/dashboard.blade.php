@@ -228,7 +228,7 @@
                         <h2 class="text-sm font-bold tracking-tight text-text-primary">Current Operational Workload</h2>
                         <p class="mt-0.5 text-xs leading-5 text-text-secondary">De-duplicated real-time active workload within your authorization scope</p>
                     </div>
-                    <span class="shrink-0 rounded-md border border-orange-200 bg-orange-50 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-orange-800 uppercase dark:border-orange-800/60 dark:bg-orange-950/50 dark:text-orange-300">Live Snapshot</span>
+                    <span class="shrink-0 rounded-md border border-blue-200 bg-blue-50 px-2.5 py-1 text-[11px] font-semibold tracking-wide text-blue-800 uppercase dark:border-blue-800/60 dark:bg-blue-950/50 dark:text-blue-200">Live Snapshot</span>
                 </div>
                 <div class="mt-4 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-5">
                     <div class="flex flex-col justify-between gap-2 rounded-lg border border-border/80 bg-surface-muted/70 p-3.5">

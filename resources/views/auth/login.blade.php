@@ -22,7 +22,7 @@
             Remember me
         </label>
 
-        <button class="w-full rounded-md bg-accent-solid px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm shadow-orange-950/20 transition-colors hover:bg-accent-solid-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring/40 cursor-pointer" type="submit">Login</button>
+        <button class="w-full rounded-md bg-accent-solid px-4 py-2.5 text-[13px] font-semibold text-white shadow-sm shadow-blue-950/30 transition-colors hover:bg-accent-solid-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring/40 cursor-pointer" type="submit">Login</button>
     </form>
 
     @if (app()->environment('local', 'testing') || config('app.debug'))

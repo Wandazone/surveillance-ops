@@ -12,7 +12,7 @@
     >
         <x-slot:actions>
             @can('shift-handovers.create')
-                <a href="{{ route('integrated-handovers.create') }}" class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-orange-600">
+                <a href="{{ route('integrated-handovers.create') }}" class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-primary-dark">
                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                     HandOver Shift
                 </a>

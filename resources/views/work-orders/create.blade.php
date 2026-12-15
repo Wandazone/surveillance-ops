@@ -78,7 +78,7 @@
 
         <div class="mt-6 flex justify-end gap-3 border-t border-slate-100 pt-4">
             <a href="{{ route('work-orders.index') }}" class="rounded border border-slate-200 px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50">Cancel</a>
-            <button type="submit" class="rounded bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-orange-600">Create Work Order</button>
+            <button type="submit" class="rounded bg-primary px-4 py-2 text-xs font-semibold text-white hover:bg-primary-dark">Create Work Order</button>
         </div>
     </form>
 </x-layouts.app>

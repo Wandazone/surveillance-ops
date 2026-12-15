@@ -65,7 +65,7 @@
         </div>
 
         <div class="flex items-end gap-2">
-            <button type="submit" class="flex-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-orange-600 transition-colors">
+            <button type="submit" class="flex-1 rounded-md bg-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-primary-dark transition-colors">
                 Apply Filters
             </button>
             <a href="{{ route('reports.incidents') }}" class="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition-colors">

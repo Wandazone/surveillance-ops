@@ -5,7 +5,7 @@
     >
         @can('incidents.create')
             <x-slot:actions>
-                <a href="{{ route('incidents.create') }}" class="inline-flex items-center gap-1.5 rounded-lg bg-orange-600 px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-orange-700 transition-colors">
+                <a href="{{ route('incidents.create') }}" class="inline-flex items-center gap-1.5 rounded-lg bg-accent-solid px-3.5 py-2 text-xs font-semibold text-white shadow-xs hover:bg-accent-solid-hover transition-colors">
                     <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                     Create Incident Log
                 </a>

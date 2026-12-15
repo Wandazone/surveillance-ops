@@ -415,7 +415,7 @@
                             @endforeach
                         </select>
                         <input type="text" name="notes" placeholder="Catatan pekerjaan / hasil perbaikan..." class="w-full rounded border border-slate-200 px-2.5 py-1.5 text-xs">
-                        <button type="submit" class="w-full rounded bg-primary py-1.5 text-xs font-semibold text-white hover:bg-orange-600">Apply Status Transition</button>
+                        <button type="submit" class="w-full rounded bg-primary py-1.5 text-xs font-semibold text-white hover:bg-primary-dark">Apply Status Transition</button>
                     </form>
                 </div>
             @endcan

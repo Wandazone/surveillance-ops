@@ -12,49 +12,49 @@
     --font-brand: var(--font-heading);
     --font-sans: var(--font-body);
 
-    --color-background: #f4f6f8;
+    --color-background: #f4f6f9;
     --color-surface: #ffffff;
-    --color-surface-muted: #f8fafc;
-    --color-text-primary: #191c1e;
-    --color-text-secondary: #525866;
+    --color-surface-muted: #f1f5f9;
+    --color-text-primary: #0f172a;
+    --color-text-secondary: #475569;
     --color-border: #e2e8f0;
-    --color-accent: #f97316;
-    --color-accent-text: #c2410c;
-    --color-accent-solid: #c2410c;
-    --color-accent-solid-hover: #9a3412;
-    --color-success: #16a34a;
-    --color-warning: #d97706;
-    --color-danger: #dc2626;
-    --color-info: #2563eb;
-    --color-focus-ring: #f97316;
+    --color-accent: #2563eb;
+    --color-accent-text: #1d4ed8;
+    --color-accent-solid: #1d4ed8;
+    --color-accent-solid-hover: #1e40af;
+    --color-success: #047857;
+    --color-warning: #b45309;
+    --color-danger: #b91c1c;
+    --color-info: #1d4ed8;
+    --color-focus-ring: #2563eb;
 
-    --color-primary: #c2410c;
-    --color-primary-dark: #9a3412;
-    --color-sidebar: #181824;
+    --color-primary: #1d4ed8;
+    --color-primary-dark: #1e40af;
+    --color-sidebar: #0f172a;
     --color-canvas: var(--color-background);
     --color-ink: var(--color-text-primary);
 }
 
 .dark {
-    --color-background: #0f1117;
-    --color-surface: #171a24;
-    --color-surface-muted: #1e2230;
+    --color-background: #0b0f17;
+    --color-surface: #131926;
+    --color-surface-muted: #1b2333;
     --color-text-primary: #f1f5f9;
     --color-text-secondary: #94a3b8;
-    --color-border: #2a3042;
-    --color-accent: #fb923c;
-    --color-accent-text: #fb923c;
-    --color-accent-solid: #c2410c;
-    --color-accent-solid-hover: #9a3412;
-    --color-success: #22c55e;
-    --color-warning: #f59e0b;
-    --color-danger: #ef4444;
-    --color-info: #3b82f6;
-    --color-focus-ring: #fb923c;
+    --color-border: #263145;
+    --color-accent: #3b82f6;
+    --color-accent-text: #60a5fa;
+    --color-accent-solid: #2563eb;
+    --color-accent-solid-hover: #1d4ed8;
+    --color-success: #34d399;
+    --color-warning: #fbbf24;
+    --color-danger: #f87171;
+    --color-info: #60a5fa;
+    --color-focus-ring: #60a5fa;
 
-    --color-primary: #c2410c;
-    --color-primary-dark: #9a3412;
-    --color-sidebar: #11131c;
+    --color-primary: #2563eb;
+    --color-primary-dark: #1d4ed8;
+    --color-sidebar: #090d16;
     --color-canvas: var(--color-background);
     --color-ink: var(--color-text-primary);
 }

@@ -1,9 +1,0 @@
-$key = Read-Host "sk-8de84c6e2ed9a424-0c27tk-9374e7b6"
-
-$headers = @{
-    Authorization = "Bearer $key"
-}
-
-Invoke-RestMethod `
-    -Uri "http://localhost:20128/v1/models" `
-    -Headers $headers

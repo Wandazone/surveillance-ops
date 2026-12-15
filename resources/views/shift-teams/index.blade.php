@@ -60,7 +60,7 @@
                     <div><label for="name" class="block text-xs font-medium text-slate-700">Nama Petugas</label><input id="name" name="name" value="{{ old('name') }}" required class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-xs" /></div>
                     <div><label for="employee_code" class="block text-xs font-medium text-slate-700">Kode Pegawai</label><input id="employee_code" name="employee_code" value="{{ old('employee_code') }}" class="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-xs" /></div>
                     <div><label for="shift_team_id" class="block text-xs font-medium text-slate-700">Team</label><select id="shift_team_id" name="shift_team_id" required class="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-xs">@foreach ($teams as $team)<option value="{{ $team->id }}">{{ $team->name }}</option>@endforeach</select></div>
-                    <button class="w-full rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white hover:bg-orange-600" type="submit">Simpan Petugas</button>
+                    <button class="w-full rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white hover:bg-primary-dark" type="submit">Simpan Petugas</button>
                 </form>
             </aside>
         @endcan

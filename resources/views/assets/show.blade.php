@@ -8,7 +8,7 @@
                 <a href="{{ route('assets.edit', $asset) }}" class="rounded border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs hover:bg-slate-50">Edit Details</a>
             @endcan
             @can('technician-tickets.create')
-                <a href="{{ route('technician-tickets.create', ['asset_id' => $asset->id]) }}" class="rounded bg-primary px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-orange-600">Report Ticket</a>
+                <a href="{{ route('technician-tickets.create', ['asset_id' => $asset->id]) }}" class="rounded bg-primary px-3 py-2 text-xs font-semibold text-white shadow-xs hover:bg-primary-dark">Report Ticket</a>
             @endcan
         </x-slot:actions>
     </x-page-header>

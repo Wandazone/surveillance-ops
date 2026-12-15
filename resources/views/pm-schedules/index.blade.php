@@ -13,7 +13,7 @@
                             Run PM Generator
                         </button>
                     </form>
-                    <a href="{{ route('pm-schedules.create') }}" class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-orange-600 transition-colors">
+                    <a href="{{ route('pm-schedules.create') }}" class="inline-flex items-center gap-2 rounded-md bg-primary px-3 py-2 text-xs font-semibold text-white shadow-sm hover:bg-primary-dark transition-colors">
                         <svg class="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
                         New PM Schedule
                     </a>

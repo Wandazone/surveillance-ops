@@ -92,7 +92,7 @@
                     </p>
                     <form method="POST" action="{{ route('dev.restore-user') }}" class="mt-1.5">
                         @csrf
-                        <button type="submit" class="w-full rounded bg-orange-600 px-2 py-1.5 text-xs font-semibold text-white hover:bg-orange-700 transition cursor-pointer">
+                        <button type="submit" class="w-full rounded bg-accent-solid px-2 py-1.5 text-xs font-semibold text-white hover:bg-accent-solid-hover transition cursor-pointer">
                             ↩ Kembali ke Akun Admin
                         </button>
                     </form>
