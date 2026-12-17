@@ -47,6 +47,14 @@ return [
             'report' => false,
         ],
 
+        'incident_nas' => [
+            'driver' => 'local',
+            'root' => env('INCIDENT_NAS_ROOT', storage_path('app/incident-nas')),
+            'visibility' => 'private',
+            'throw' => false,
+            'report' => false,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

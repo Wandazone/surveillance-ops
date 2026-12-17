@@ -14,6 +14,7 @@ use App\Models\IncidentStakeholder;
 use App\Models\Location;
 use App\Models\Shift;
 use App\Services\EvidencePhotoService;
+use App\Services\IncidentEvidenceService;
 use App\Services\IncidentReportingService;
 use App\Services\IncidentService;
 use App\Services\ShiftResolverService;
@@ -29,7 +30,8 @@ class IncidentController extends Controller
         protected IncidentService $incidentService,
         protected ShiftResolverService $shiftResolver,
         protected IncidentReportingService $reportingService,
-        protected EvidencePhotoService $evidencePhotoService
+        protected EvidencePhotoService $evidencePhotoService,
+        protected IncidentEvidenceService $incidentEvidenceService
     ) {}
 
     /**
@@ -132,13 +134,20 @@ class IncidentController extends Controller
             'stakeholders.updater',
             'stakeholders.updates.actor',
             'supervisorVerifier',
+            'evidences.uploader',
+            'evidences.chronologies',
+            'chronologies.evidence',
+            'chronologies.creator',
         ]);
 
         if (request()->expectsJson()) {
             return response()->json(['data' => $incident]);
         }
 
-        return view('incidents.show', compact('incident'));
+        $nasRootLabel = $this->incidentEvidenceService->configuredRootLabel();
+        $emailSummary = $this->reportingService->buildEmailSummary($incident);
+
+        return view('incidents.show', compact('incident', 'nasRootLabel', 'emailSummary'));
     }
 
     public function updateStatus(UpdateIncidentStatusRequest $request, Incident $incident): RedirectResponse|JsonResponse

@@ -7,6 +7,8 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
         <title>{{ $title ?? 'Sign in' }} · {{ config('app.name', 'SRV Operation') }}</title>
+        <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=2">
+        <link rel="alternate icon" href="{{ asset('favicon.ico') }}?v=2">
         <script>
             (function () {
                 try {
@@ -26,14 +28,9 @@
     </head>
     <body class="min-h-screen bg-background text-text-primary antialiased font-body">
         <main class="grid min-h-screen lg:grid-cols-[minmax(320px,0.9fr)_minmax(480px,1.1fr)]">
-            <section class="hidden bg-sidebar p-10 text-white lg:flex lg:flex-col lg:justify-between">
+            <section class="hidden bg-[#0f172a] p-10 text-white lg:flex lg:flex-col lg:justify-between">
                 <div class="flex items-center gap-3">
-                    <div class="flex size-11 items-center justify-center rounded-lg bg-accent-solid text-white shadow-sm" aria-hidden="true">
-                        <svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                            <circle cx="12" cy="13" r="4"/>
-                        </svg>
-                    </div>
+                    <x-brand-logo size="lg" />
                     <div>
                         <p class="font-heading text-[18px] font-bold tracking-tight">SRV Operation</p>
                         <p class="font-body text-xs text-slate-400">Surveillance &amp; Maintenance Operations</p>
@@ -65,12 +62,7 @@
                 </div>
                 <div class="w-full max-w-md">
                     <div class="mb-8 flex items-center gap-3 lg:hidden">
-                        <div class="flex size-10 items-center justify-center rounded-lg bg-accent-solid text-white" aria-hidden="true">
-                            <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-                                <circle cx="12" cy="13" r="4"/>
-                            </svg>
-                        </div>
+                        <x-brand-logo size="md" />
                         <div>
                             <p class="font-semibold text-text-primary">SRV Operation</p>
                             <p class="text-xs text-text-secondary">Surveillance &amp; Maintenance Operations</p>

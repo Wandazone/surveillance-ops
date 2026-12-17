@@ -30,7 +30,7 @@
 
     --color-primary: #1d4ed8;
     --color-primary-dark: #1e40af;
-    --color-sidebar: #0f172a;
+    --color-sidebar: #f8fafc;
     --color-canvas: var(--color-background);
     --color-ink: var(--color-text-primary);
 }
@@ -54,7 +54,7 @@
 
     --color-primary: #2563eb;
     --color-primary-dark: #1d4ed8;
-    --color-sidebar: #090d16;
+    --color-sidebar: #0d1320;
     --color-canvas: var(--color-background);
     --color-ink: var(--color-text-primary);
 }
@@ -257,6 +257,33 @@
         color: var(--color-text-primary);
     }
 
+    .sidebar-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: transparent transparent;
+    }
+
+    .sidebar-scroll:hover {
+        scrollbar-color: rgba(100, 116, 139, 0.35) transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar {
+        width: 5px;
+        height: 5px;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar-thumb {
+        background-color: transparent;
+        border-radius: 9999px;
+    }
+
+    .sidebar-scroll:hover::-webkit-scrollbar-thumb {
+        background-color: rgba(100, 116, 139, 0.35);
+    }
+
     @media (min-width: 1024px) {
         html.sidebar-collapsed #app-sidebar {
             width: 4.5rem;
@@ -266,7 +293,25 @@
             display: none;
         }
 
+        html.sidebar-collapsed #app-sidebar [data-sidebar-group-items] {
+            display: block !important;
+        }
+
+        html.sidebar-collapsed #app-sidebar [data-sidebar-collapsed-divider] {
+            display: block;
+        }
+
+        html.sidebar-collapsed #app-sidebar [data-sidebar-collapse-icon] {
+            transform: rotate(180deg);
+        }
+
         html.sidebar-collapsed #app-sidebar nav a {
+            justify-content: center;
+            padding-left: 0.5rem;
+            padding-right: 0.5rem;
+        }
+
+        html.sidebar-collapsed #app-sidebar [data-sidebar-footer-btn] {
             justify-content: center;
             padding-left: 0.5rem;
             padding-right: 0.5rem;

@@ -106,6 +106,35 @@ class Incident extends Model
         return $this->belongsTo(User::class, 'supervisor_verified_by');
     }
 
+    public function evidences(): HasMany
+    {
+        return $this->hasMany(IncidentEvidence::class)->latest('id');
+    }
+
+    /**
+     * Alias for Laravel scoped route-model binding because Str::plural('evidence') is 'evidence'.
+     */
+    public function evidence(): HasMany
+    {
+        return $this->evidences();
+    }
+
+    public function chronologies(): HasMany
+    {
+        return $this->hasMany(IncidentChronology::class)
+            ->orderBy('event_time')
+            ->orderBy('sort_order')
+            ->orderBy('id');
+    }
+
+    /**
+     * Whether incident evidence and chronology mutations are locked for regular operators.
+     */
+    public function isLockedForEvidenceMutation(): bool
+    {
+        return $this->status === IncidentStatus::CLOSED || $this->supervisor_verified_at !== null;
+    }
+
     /**
      * Check if any stakeholder has pending actions (not resolved or not required).
      */

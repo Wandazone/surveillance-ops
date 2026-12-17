@@ -7,7 +7,9 @@ use App\Http\Controllers\DevRoleSwitcherController;
 use App\Http\Controllers\EquipmentReplacementController;
 use App\Http\Controllers\EvidencePhotoController;
 use App\Http\Controllers\FootageRequestController;
+use App\Http\Controllers\IncidentChronologyController;
 use App\Http\Controllers\IncidentController;
+use App\Http\Controllers\IncidentEvidenceController;
 use App\Http\Controllers\IntegratedHandoverController;
 use App\Http\Controllers\KanbanController;
 use App\Http\Controllers\MaintenanceReportController;
@@ -117,6 +119,57 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/incidents/{incident}/escalate', [IncidentController::class, 'escalate'])
             ->middleware('permission:incidents.escalate-to-cm')
             ->name('incidents.escalate');
+
+        // Incident Evidence Library (Zero-Upload Local/NAS Browser & Secure Media Streaming) & Chronology Timeline
+        Route::scopeBindings()->group(function (): void {
+            Route::get('/incidents/{incident}/evidences/browse', [IncidentEvidenceController::class, 'browse'])
+                ->middleware('permission:incidents.update')
+                ->name('incidents.evidences.browse');
+
+            Route::patch('/incidents/{incident}/evidences/directory', [IncidentEvidenceController::class, 'updateDirectory'])
+                ->middleware('permission:incidents.update')
+                ->name('incidents.evidences.directory.update');
+
+            Route::post('/incidents/{incident}/evidences/link', [IncidentEvidenceController::class, 'linkLocal'])
+                ->middleware('permission:incidents.update')
+                ->name('incidents.evidences.link');
+
+            Route::get('/incidents/{incident}/evidences/{evidence}/stream', [IncidentEvidenceController::class, 'stream'])
+                ->middleware('permission:incidents.view')
+                ->name('incidents.evidences.stream');
+
+            Route::get('/incidents/{incident}/evidences/{evidence}/snapshot', [IncidentEvidenceController::class, 'showSnapshot'])
+                ->middleware('permission:incidents.view')
+                ->name('incidents.evidences.snapshot.show');
+
+            Route::post('/incidents/{incident}/evidences/{evidence}/snapshot', [IncidentEvidenceController::class, 'storeSnapshot'])
+                ->middleware('permission:incidents.update')
+                ->name('incidents.evidences.snapshot.store');
+
+            Route::delete('/incidents/{incident}/evidences/{evidence}', [IncidentEvidenceController::class, 'destroy'])
+                ->middleware('permission:incidents.update')
+                ->name('incidents.evidences.destroy');
+
+            Route::post('/incidents/{incident}/chronologies', [IncidentChronologyController::class, 'store'])
+                ->middleware('permission:incidents.update')
+                ->name('incidents.chronologies.store');
+
+            Route::patch('/incidents/{incident}/chronologies/{chronology}', [IncidentChronologyController::class, 'update'])
+                ->middleware('permission:incidents.update')
+                ->name('incidents.chronologies.update');
+
+            Route::delete('/incidents/{incident}/chronologies/{chronology}', [IncidentChronologyController::class, 'destroy'])
+                ->middleware('permission:incidents.update')
+                ->name('incidents.chronologies.destroy');
+
+            Route::get('/incidents/{incident}/chronologies/export-pdf', [IncidentChronologyController::class, 'exportPdf'])
+                ->middleware('permission:incidents.view')
+                ->name('incidents.chronologies.export-pdf');
+
+            Route::post('/incidents/{incident}/chronologies/send-email', [IncidentChronologyController::class, 'sendEmail'])
+                ->middleware(['permission:incidents.view', 'throttle:20,1'])
+                ->name('incidents.chronologies.send-email');
+        });
 
         // Shift Team & Officer Master
         Route::get('/shift-schedules', [ShiftScheduleController::class, 'index'])
