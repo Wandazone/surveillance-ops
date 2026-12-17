@@ -4,9 +4,11 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LinkLocalEvidenceRequest;
 use App\Http\Requests\StoreEvidenceSnapshotRequest;
+use App\Http\Requests\StoreEvidenceTagRequest;
 use App\Http\Requests\UpdateEvidenceDirectoryRequest;
 use App\Models\Incident;
 use App\Models\IncidentEvidence;
+use App\Models\IncidentEvidenceTag;
 use App\Services\IncidentEvidenceService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -115,6 +117,36 @@ class IncidentEvidenceController extends Controller
         ]);
     }
 
+    public function storeTag(
+        StoreEvidenceTagRequest $request,
+        Incident $incident,
+        IncidentEvidence $evidence
+    ): JsonResponse {
+        $tag = $this->evidenceService->addTag($evidence, $request->validated(), $request->user());
+
+        return response()->json([
+            'status' => 'ok',
+            'message' => "Tag detik {$tag->formattedTimestamp()} tersimpan.",
+            'data' => $this->serializeTag($incident, $evidence, $tag),
+        ], 201);
+    }
+
+    public function destroyTag(
+        Request $request,
+        Incident $incident,
+        IncidentEvidence $evidence,
+        IncidentEvidenceTag $tag
+    ): JsonResponse {
+        $this->authorize('manageEvidence', $incident);
+
+        $this->evidenceService->deleteTag($evidence, $tag, $request->user());
+
+        return response()->json([
+            'status' => 'ok',
+            'message' => 'Tag detik video berhasil dihapus.',
+        ]);
+    }
+
     public function destroy(Request $request, Incident $incident, IncidentEvidence $evidence): RedirectResponse|JsonResponse
     {
         $this->authorize('manageEvidence', $incident);
@@ -161,7 +193,27 @@ class IncidentEvidenceController extends Controller
                 ? route('incidents.evidences.snapshot.show', [$incident, $evidence]).'?v='.$evidence->updated_at?->timestamp
                 : null,
             'snapshot_store_url' => route('incidents.evidences.snapshot.store', [$incident, $evidence]),
+            'tag_store_url' => route('incidents.evidences.tags.store', [$incident, $evidence]),
             'delete_url' => route('incidents.evidences.destroy', [$incident, $evidence]),
+            'tags' => $evidence->tags->map(
+                fn (IncidentEvidenceTag $tag): array => $this->serializeTag($incident, $evidence, $tag)
+            )->values()->all(),
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    protected function serializeTag(Incident $incident, IncidentEvidence $evidence, IncidentEvidenceTag $tag): array
+    {
+        return [
+            'id' => $tag->id,
+            'timestamp_seconds' => (float) $tag->timestamp_seconds,
+            'formatted_timestamp' => $tag->formattedTimestamp(),
+            'label' => $tag->label,
+            'color' => $tag->color,
+            'creator_name' => $tag->creator?->name ?? 'System',
+            'delete_url' => route('incidents.evidences.tags.destroy', [$incident, $evidence, $tag]),
         ];
     }
 }

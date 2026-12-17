@@ -137,6 +137,7 @@ class IncidentController extends Controller
             'supervisorVerifier',
             'evidences.uploader',
             'evidences.chronologies',
+            'evidences.tags.creator',
             'chronologies.evidence',
             'chronologies.creator',
         ]);

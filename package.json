@@ -17,6 +17,8 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
-        "alpinejs": "^3.17.5"
+        "@panzoom/panzoom": "^4.6.2",
+        "alpinejs": "^3.17.5",
+        "fabric": "^7.4.0"
     }
 }

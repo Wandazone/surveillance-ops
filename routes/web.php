@@ -132,6 +132,14 @@ Route::middleware('auth')->group(function (): void {
                 ->middleware('permission:incidents.update')
                 ->name('incidents.evidences.snapshot.store');
 
+            Route::post('/incidents/{incident}/evidences/{evidence}/tags', [IncidentEvidenceController::class, 'storeTag'])
+                ->middleware('permission:incidents.update')
+                ->name('incidents.evidences.tags.store');
+
+            Route::delete('/incidents/{incident}/evidences/{evidence}/tags/{tag}', [IncidentEvidenceController::class, 'destroyTag'])
+                ->middleware('permission:incidents.update')
+                ->name('incidents.evidences.tags.destroy');
+
             Route::delete('/incidents/{incident}/evidences/{evidence}', [IncidentEvidenceController::class, 'destroy'])
                 ->middleware('permission:incidents.update')
                 ->name('incidents.evidences.destroy');

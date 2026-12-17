@@ -26,7 +26,17 @@
             ? route('incidents.evidences.snapshot.show', [$incident, $ev]).'?v='.$ev->updated_at?->timestamp
             : null,
         'snapshot_store_url' => route('incidents.evidences.snapshot.store', [$incident, $ev]),
+        'tag_store_url' => route('incidents.evidences.tags.store', [$incident, $ev]),
         'delete_url' => route('incidents.evidences.destroy', [$incident, $ev]),
+        'tags' => $ev->tags->map(fn ($tag) => [
+            'id' => $tag->id,
+            'timestamp_seconds' => (float) $tag->timestamp_seconds,
+            'formatted_timestamp' => $tag->formattedTimestamp(),
+            'label' => $tag->label,
+            'color' => $tag->color,
+            'creator_name' => $tag->creator?->name ?? 'System',
+            'delete_url' => route('incidents.evidences.tags.destroy', [$incident, $ev, $tag]),
+        ])->values()->all(),
     ])->values();
 
     $defaultEventTime = $incident->occurred_at?->format('Y-m-d\TH:i') ?? now()->format('Y-m-d\TH:i');
@@ -60,11 +70,12 @@
         selectedPaths: [],
         isLinking: false,
 
-        // Preview & Video Snapshot state
+        // Preview & Forensic Player state
         previewItem: null,
         videoPlaybackError: null,
         isCapturingSnapshot: false,
         snapshotFeedback: null,
+        forensic: window.createForensicPlayerController ? window.createForensicPlayerController() : {},
 
         // Chronology Modal state
         showChronologyModal: false,
@@ -245,11 +256,26 @@
             this.snapshotFeedback = null;
             this.videoPlaybackError = null;
             this.previewItem = item;
+            this.$nextTick(() => {
+                setTimeout(() => {
+                    if (this.previewItem && this.forensic.mountMediaEngine) {
+                        this.forensic.mountMediaEngine(
+                            this.$refs.forensicViewport,
+                            this.$refs.panzoomStage,
+                            this.$refs.annotationCanvas,
+                            this.$refs.previewVideo || null
+                        );
+                    }
+                }, 40);
+            });
         },
 
         closePreview() {
             if (this.$refs.previewVideo) {
                 this.$refs.previewVideo.pause();
+            }
+            if (this.forensic.destroyMediaEngine) {
+                this.forensic.destroyMediaEngine(this.$refs.forensicViewport);
             }
             this.previewItem = null;
             this.videoPlaybackError = null;
@@ -258,6 +284,108 @@
 
         handleVideoError() {
             this.videoPlaybackError = 'Browser tidak mendukung codec video ini (misal .AVI atau MP4 H.265/HEVC dari NVR). Gunakan MP4 (H.264) untuk pemutaran dan snapshot di browser, atau unduh file aslinya untuk diputar di VLC.';
+        },
+
+        openTagFormAtCurrentTime() {
+            if (!this.canManage || !this.previewItem || this.previewItem.media_type !== 'video') return;
+            const video = this.$refs.previewVideo;
+            if (video && !video.paused) {
+                video.pause();
+            }
+            this.forensic.tagTimestamp = Number((video?.currentTime || this.forensic.currentTime || 0).toFixed(3));
+            this.forensic.tagLabel = '';
+            this.forensic.tagError = null;
+            this.forensic.tagFormOpen = true;
+            this.$nextTick(() => {
+                document.getElementById('forensic-tag-label')?.focus();
+            });
+        },
+
+        async saveVideoTag() {
+            if (!this.canManage || !this.previewItem || this.forensic.tagSaving) return;
+            const label = (this.forensic.tagLabel || '').trim();
+            if (!label) {
+                this.forensic.tagError = 'Catatan / label tag wajib diisi.';
+                return;
+            }
+
+            this.forensic.tagSaving = true;
+            this.forensic.tagError = null;
+
+            try {
+                const res = await fetch(this.previewItem.tag_store_url, {
+                    method: 'POST',
+                    headers: {
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                    body: JSON.stringify({
+                        timestamp_seconds: this.forensic.tagTimestamp,
+                        label,
+                        color: this.forensic.tagColor || 'cobalt',
+                    }),
+                });
+
+                const payload = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    throw new Error(payload.message || 'Gagal menyimpan tag (HTTP ' + res.status + ').');
+                }
+
+                if (payload.data) {
+                    const updatedTags = [...(this.previewItem.tags || []), payload.data]
+                        .sort((a, b) => a.timestamp_seconds - b.timestamp_seconds || a.id - b.id);
+                    this.previewItem.tags = updatedTags;
+                    const idx = this.evidences.findIndex((e) => e.id === this.previewItem.id);
+                    if (idx !== -1) {
+                        this.evidences[idx].tags = updatedTags;
+                    }
+                }
+                this.forensic.tagFormOpen = false;
+                this.forensic.tagLabel = '';
+            } catch (err) {
+                this.forensic.tagError = err.message || 'Gagal menyimpan tag detik video.';
+            } finally {
+                this.forensic.tagSaving = false;
+            }
+        },
+
+        async deleteVideoTag(tag) {
+            if (!this.canManage || !this.previewItem || !tag?.delete_url) return;
+            if (!window.confirm('Hapus tag pada detik ' + tag.formatted_timestamp + '?')) return;
+
+            try {
+                const res = await fetch(tag.delete_url, {
+                    method: 'DELETE',
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': this.csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                    },
+                });
+                const payload = await res.json().catch(() => ({}));
+                if (!res.ok) {
+                    throw new Error(payload.message || 'Gagal menghapus tag (HTTP ' + res.status + ').');
+                }
+                const remaining = (this.previewItem.tags || []).filter((t) => t.id !== tag.id);
+                this.previewItem.tags = remaining;
+                const idx = this.evidences.findIndex((e) => e.id === this.previewItem.id);
+                if (idx !== -1) {
+                    this.evidences[idx].tags = remaining;
+                }
+            } catch (err) {
+                this.snapshotFeedback = { type: 'error', text: err.message || 'Gagal menghapus tag.' };
+            }
+        },
+
+        openAddChronologyFromTag(tag) {
+            if (!this.canManage || !this.previewItem) return;
+            const selected = this.previewItem;
+            const notePrefix = '[' + tag.formatted_timestamp + '] ' + tag.label;
+            this.closePreview();
+            this.openAddChronologyForEvidence(selected);
+            this.chronologyForm.description = notePrefix;
         },
 
         async captureVideoSnapshot() {
@@ -273,13 +401,10 @@
             this.snapshotFeedback = null;
 
             try {
-                const canvas = document.createElement('canvas');
-                const scale = Math.min(1, 1280 / video.videoWidth);
-                canvas.width = Math.round(video.videoWidth * scale);
-                canvas.height = Math.round(video.videoHeight * scale);
-                const ctx = canvas.getContext('2d');
-                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-                const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                const dataUrl = this.forensic.renderCompositeSnapshotDataUrl(
+                    this.$refs.forensicViewport,
+                    video
+                );
 
                 const res = await fetch(this.previewItem.snapshot_store_url, {
                     method: 'POST',
@@ -304,7 +429,7 @@
                     }
                     this.previewItem = payload.data;
                 }
-                this.snapshotFeedback = { type: 'success', text: 'Snapshot tersimpan dan siap dicetak pada laporan PDF kronologi.' };
+                this.snapshotFeedback = { type: 'success', text: 'Snapshot komposit (zoom/pan + anotasi) tersimpan dan siap dicetak pada PDF.' };
             } catch (err) {
                 this.snapshotFeedback = { type: 'error', text: err.message || 'Gagal menyimpan snapshot frame.' };
             } finally {
@@ -437,121 +562,8 @@
         @include('incidents.partials.chronology-timeline', ['incident' => $incident, 'canManage' => $canManage])
     </div>
 
-    {{-- Modal: Preview Foto / Video Player + HTML5 Canvas Snapshot Capture --}}
-    <div
-        x-cloak
-        x-show="previewItem"
-        class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-xs"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Evidence Media Preview"
-        @click.self="closePreview()"
-    >
-        <div class="flex max-h-[92vh] w-full max-w-4xl flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-xl">
-            <div class="flex items-start justify-between gap-4 border-b border-border px-5 py-3.5">
-                <div class="min-w-0">
-                    <h4 class="truncate font-mono text-sm font-bold text-text-primary" x-text="previewItem?.original_filename"></h4>
-                    <p class="mt-0.5 text-xs tabular-nums text-text-secondary">
-                        <span x-text="previewItem?.media_label"></span>
-                        · <span x-text="previewItem?.human_size"></span>
-                        · Path: <span class="font-mono" x-text="previewItem?.storage_path"></span>
-                    </p>
-                </div>
-                <div class="flex shrink-0 items-center gap-2">
-                    <a
-                        :href="previewItem?.download_url"
-                        class="rounded-md border border-border px-2.5 py-1 text-xs font-semibold text-accent-text transition-colors hover:bg-surface-muted"
-                    >
-                        Download
-                    </a>
-                    <button
-                        type="button"
-                        @click="closePreview()"
-                        aria-label="Close media preview"
-                        class="cursor-pointer rounded-md border border-border px-2.5 py-1 text-xs font-semibold text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary"
-                    >
-                        Close
-                    </button>
-                </div>
-            </div>
-
-            <div class="flex-1 overflow-y-auto overscroll-contain bg-slate-950 p-4">
-                <template x-if="previewItem && previewItem.media_type === 'image'">
-                    <div class="flex justify-center">
-                        <img
-                            :src="previewItem.stream_url"
-                            :alt="previewItem.original_filename"
-                            class="max-h-[62vh] w-auto rounded object-contain"
-                        >
-                    </div>
-                </template>
-                <template x-if="previewItem && previewItem.media_type === 'video'">
-                    <div class="space-y-3">
-                        <video
-                            x-ref="previewVideo"
-                            :src="previewItem.stream_url"
-                            controls
-                            preload="metadata"
-                            crossorigin="use-credentials"
-                            x-on:error="handleVideoError()"
-                            x-on:loadedmetadata="videoPlaybackError = null"
-                            class="mx-auto max-h-[58vh] w-full rounded bg-black"
-                        ></video>
-                        <template x-if="videoPlaybackError">
-                            <div role="alert" class="rounded border border-amber-500/50 bg-amber-950/60 px-3.5 py-2.5 text-xs text-amber-200">
-                                <p x-text="videoPlaybackError"></p>
-                            </div>
-                        </template>
-                        <template x-if="previewItem.has_snapshot && previewItem.snapshot_url">
-                            <div class="flex items-center justify-between gap-3 rounded border border-slate-800 bg-slate-900 px-3 py-2 text-xs text-slate-200">
-                                <div class="flex items-center gap-3">
-                                    <img :src="previewItem.snapshot_url" alt="Saved PDF snapshot" width="96" height="54" class="h-12 w-20 rounded border border-slate-700 object-cover">
-                                    <span>Snapshot aktif untuk laporan PDF kronologi sudah tersimpan.</span>
-                                </div>
-                                <span class="font-mono text-[11px] text-emerald-400">PDF Ready</span>
-                            </div>
-                        </template>
-                    </div>
-                </template>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-surface px-5 py-3">
-                <div aria-live="polite" class="min-w-0 text-xs">
-                    <template x-if="snapshotFeedback">
-                        <span
-                            :class="snapshotFeedback.type === 'success' ? 'text-emerald-700 dark:text-emerald-400' : 'text-red-700 dark:text-red-400'"
-                            class="font-medium"
-                            x-text="snapshotFeedback.text"
-                        ></span>
-                    </template>
-                    <template x-if="!snapshotFeedback && previewItem?.media_type === 'video'">
-                        <span class="text-text-secondary">Pause video di frame yang tepat, lalu klik Ambil Snapshot untuk PDF.</span>
-                    </template>
-                </div>
-                <div class="flex shrink-0 flex-wrap items-center gap-2">
-                    <template x-if="canManage && previewItem && previewItem.media_type === 'video'">
-                        <button
-                            type="button"
-                            @click="captureVideoSnapshot()"
-                            :disabled="isCapturingSnapshot || Boolean(videoPlaybackError)"
-                            class="cursor-pointer rounded-md bg-accent-solid px-3.5 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent-solid-hover disabled:cursor-not-allowed disabled:opacity-50"
-                        >
-                            <span x-text="isCapturingSnapshot ? 'Menyimpan Snapshot…' : 'Ambil Snapshot untuk PDF'"></span>
-                        </button>
-                    </template>
-                    <template x-if="canManage && previewItem">
-                        <button
-                            type="button"
-                            @click="const selected = previewItem; closePreview(); openAddChronologyForEvidence(selected);"
-                            class="cursor-pointer rounded-md border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-primary transition-colors hover:bg-surface-muted"
-                        >
-                            + Masuk Kronologi
-                        </button>
-                    </template>
-                </div>
-            </div>
-        </div>
-    </div>
+    {{-- Modal: Forensic Evidence Media Player --}}
+    @include('incidents.partials.forensic-player-modal')
 
     {{-- Modal: Add / Edit Chronology Entry --}}
     @if ($canManage)

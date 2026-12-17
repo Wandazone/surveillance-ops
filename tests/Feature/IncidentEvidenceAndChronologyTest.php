@@ -12,6 +12,7 @@ use App\Models\Incident;
 use App\Models\IncidentChronology;
 use App\Models\IncidentEvent;
 use App\Models\IncidentEvidence;
+use App\Models\IncidentEvidenceTag;
 use App\Models\IncidentStakeholder;
 use App\Models\Location;
 use App\Models\Shift;
@@ -656,5 +657,115 @@ class IncidentEvidenceAndChronologyTest extends TestCase
             return $mail->hasTo('director@example.com')
                 && count($mail->attachments()) === 0;
         });
+    }
+
+    public function test_forensic_timeline_tags_crud_rbac_locking_audit_and_composite_snapshot(): void
+    {
+        $incident = $this->createIncident();
+        $otherIncident = $this->createIncident(['incident_number' => 'INC-20261217-0199']);
+        $mp4Bytes = $this->makeMinimalMp4Binary();
+        $jpegBytes = $this->makeValidJpegBinary();
+
+        Storage::disk('incident_nas')->put('CAM04_FORENSIC.mp4', $mp4Bytes);
+
+        $this->actingAs($this->operator)
+            ->postJson(route('incidents.evidences.link', $incident), ['paths' => ['CAM04_FORENSIC.mp4']])
+            ->assertCreated();
+
+        $video = IncidentEvidence::where('original_filename', 'CAM04_FORENSIC.mp4')->firstOrFail();
+
+        // Detail page renders Forensic Player UI markers
+        $this->actingAs($this->operator)
+            ->get(route('incidents.show', $incident))
+            ->assertOk()
+            ->assertSee('Forensic Player')
+            ->assertSee('Timeline Tags')
+            ->assertSee('+ Tag Detik Ini')
+            ->assertSee('Ambil Snapshot untuk PDF');
+
+        // Validation rejects invalid payload
+        $this->actingAs($this->operator)
+            ->postJson(route('incidents.evidences.tags.store', [$incident, $video]), [
+                'timestamp_seconds' => -5,
+                'label' => '',
+                'color' => 'neon_pink',
+            ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['timestamp_seconds', 'label', 'color']);
+
+        // Viewer/Reporter is read-only and cannot add tags
+        $this->actingAs($this->viewer)
+            ->postJson(route('incidents.evidences.tags.store', [$incident, $video]), [
+                'timestamp_seconds' => 12.5,
+                'label' => 'Viewer tag attempt',
+                'color' => 'red',
+            ])
+            ->assertForbidden();
+
+        // Operator CCTV creates timeline tag
+        $tagRes = $this->actingAs($this->operator)
+            ->postJson(route('incidents.evidences.tags.store', [$incident, $video]), [
+                'timestamp_seconds' => 14.28,
+                'label' => 'Terduga pelaku keluar gerbang 4',
+                'color' => 'red',
+            ]);
+
+        $tagRes->assertCreated()
+            ->assertJsonPath('data.formatted_timestamp', '00:14.280')
+            ->assertJsonPath('data.label', 'Terduga pelaku keluar gerbang 4')
+            ->assertJsonPath('data.color', 'red');
+
+        $tagId = $tagRes->json('data.id');
+        $tag = IncidentEvidenceTag::findOrFail($tagId);
+
+        $this->assertDatabaseHas('incident_events', [
+            'incident_id' => $incident->id,
+            'event_type' => 'evidence_tag_added',
+        ]);
+
+        // Cross-incident scoped binding returns 404
+        $this->actingAs($this->operator)
+            ->deleteJson(route('incidents.evidences.tags.destroy', [$otherIncident, $video, $tag]))
+            ->assertNotFound();
+
+        // Viewer cannot delete tag
+        $this->actingAs($this->viewer)
+            ->deleteJson(route('incidents.evidences.tags.destroy', [$incident, $video, $tag]))
+            ->assertForbidden();
+
+        // Composite snapshot store returns serialized tags alongside snapshot metadata
+        $dataUrl = 'data:image/jpeg;base64,'.base64_encode($jpegBytes);
+        $this->actingAs($this->operator)
+            ->postJson(route('incidents.evidences.snapshot.store', [$incident, $video]), [
+                'snapshot' => $dataUrl,
+            ])
+            ->assertOk()
+            ->assertJsonPath('data.has_snapshot', true)
+            ->assertJsonCount(1, 'data.tags')
+            ->assertJsonPath('data.tags.0.label', 'Terduga pelaku keluar gerbang 4');
+
+        // Closing incident locks Operator CCTV from adding/deleting tags, while SRV Engineer override works
+        $incident->update(['status' => IncidentStatus::CLOSED, 'closed_at' => Carbon::now()]);
+
+        $this->actingAs($this->operator)
+            ->postJson(route('incidents.evidences.tags.store', [$incident, $video]), [
+                'timestamp_seconds' => 30.0,
+                'label' => 'Operator tag after close',
+            ])
+            ->assertForbidden();
+
+        $this->actingAs($this->operator)
+            ->deleteJson(route('incidents.evidences.tags.destroy', [$incident, $video, $tag]))
+            ->assertForbidden();
+
+        $this->actingAs($this->engineer)
+            ->deleteJson(route('incidents.evidences.tags.destroy', [$incident, $video, $tag]))
+            ->assertOk();
+
+        $this->assertDatabaseMissing('incident_evidence_tags', ['id' => $tagId]);
+        $this->assertDatabaseHas('incident_events', [
+            'incident_id' => $incident->id,
+            'event_type' => 'evidence_tag_deleted',
+        ]);
     }
 }

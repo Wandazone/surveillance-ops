@@ -8,6 +8,7 @@ use App\Models\AppSetting;
 use App\Models\Incident;
 use App\Models\IncidentEvent;
 use App\Models\IncidentEvidence;
+use App\Models\IncidentEvidenceTag;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -347,7 +348,88 @@ class IncidentEvidenceService
                 ],
             ]);
 
-            return $locked->fresh(['uploader', 'chronologies']);
+            return $locked->fresh(['uploader', 'chronologies', 'tags.creator']);
+        });
+    }
+
+    /**
+     * Add a forensic timeline bookmark/tag to an evidence media file.
+     *
+     * @param  array{timestamp_seconds: float|int|string, label: string, color?: string|null}  $data
+     */
+    public function addTag(IncidentEvidence $evidence, array $data, User $actor): IncidentEvidenceTag
+    {
+        return DB::transaction(function () use ($evidence, $data, $actor): IncidentEvidenceTag {
+            $locked = IncidentEvidence::where('id', $evidence->id)->lockForUpdate()->firstOrFail();
+            $incident = $locked->incident;
+
+            $timestampSeconds = round(max(0.0, (float) $data['timestamp_seconds']), 3);
+            $label = trim((string) $data['label']);
+            $color = in_array($data['color'] ?? '', IncidentEvidenceTag::ALLOWED_COLORS, true)
+                ? (string) $data['color']
+                : 'cobalt';
+
+            $tag = IncidentEvidenceTag::create([
+                'incident_evidence_id' => $locked->id,
+                'timestamp_seconds' => $timestampSeconds,
+                'label' => $label,
+                'color' => $color,
+                'created_by' => $actor->id,
+            ]);
+
+            IncidentEvent::create([
+                'incident_id' => $incident->id,
+                'actor_id' => $actor->id,
+                'event_type' => 'evidence_tag_added',
+                'from_status' => $incident->status->value,
+                'to_status' => $incident->status->value,
+                'notes' => "Added video tag at {$tag->formattedTimestamp()} on '{$locked->original_filename}': {$label} by {$actor->name}.",
+                'metadata' => [
+                    'evidence_id' => $locked->id,
+                    'tag_id' => $tag->id,
+                    'timestamp_seconds' => $timestampSeconds,
+                    'label' => $label,
+                    'color' => $color,
+                ],
+            ]);
+
+            return $tag->load('creator');
+        });
+    }
+
+    /**
+     * Delete a forensic timeline bookmark/tag from an evidence media file.
+     */
+    public function deleteTag(IncidentEvidence $evidence, IncidentEvidenceTag $tag, User $actor): void
+    {
+        DB::transaction(function () use ($evidence, $tag, $actor): void {
+            $locked = IncidentEvidenceTag::where('id', $tag->id)
+                ->where('incident_evidence_id', $evidence->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            $incident = $evidence->incident;
+            $formatted = $locked->formattedTimestamp();
+            $label = $locked->label;
+            $tagId = $locked->id;
+            $timestamp = $locked->timestamp_seconds;
+
+            $locked->delete();
+
+            IncidentEvent::create([
+                'incident_id' => $incident->id,
+                'actor_id' => $actor->id,
+                'event_type' => 'evidence_tag_deleted',
+                'from_status' => $incident->status->value,
+                'to_status' => $incident->status->value,
+                'notes' => "Removed video tag at {$formatted} on '{$evidence->original_filename}' ({$label}) by {$actor->name}.",
+                'metadata' => [
+                    'evidence_id' => $evidence->id,
+                    'tag_id' => $tagId,
+                    'timestamp_seconds' => $timestamp,
+                    'label' => $label,
+                ],
+            ]);
         });
     }
 

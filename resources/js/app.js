@@ -1,6 +1,9 @@
 import Alpine from 'alpinejs';
+import { createForensicPlayerController, formatForensicTimestamp } from './forensic-player';
 
 window.Alpine = Alpine;
+window.createForensicPlayerController = createForensicPlayerController;
+window.formatForensicTimestamp = formatForensicTimestamp;
 Alpine.start();
 
 const sidebar = document.querySelector('#app-sidebar');

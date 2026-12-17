@@ -53,6 +53,13 @@ class IncidentEvidence extends Model
         return $this->hasMany(IncidentChronology::class, 'evidence_id');
     }
 
+    public function tags(): HasMany
+    {
+        return $this->hasMany(IncidentEvidenceTag::class, 'incident_evidence_id')
+            ->orderBy('timestamp_seconds')
+            ->orderBy('id');
+    }
+
     public function isVideo(): bool
     {
         return $this->media_type === EvidenceMediaType::VIDEO;
