@@ -189,8 +189,8 @@
                                         <td class="py-2.5 px-3 max-w-xs truncate" title="{{ $issue->issue_details }}">{{ $issue->issue_details }}</td>
                                         <td class="py-2.5 px-3 font-mono font-bold text-primary">
                                             @if ($issue->workOrder)
-                                                @can('kanban.view')
-                                                    <a href="{{ route('kanban') }}" class="hover:underline" title="View on Kanban">
+                                                @can('work-orders.view')
+                                                    <a href="{{ route('work-orders.show', $issue->workOrder) }}" class="hover:underline" title="View Work Order">
                                                         {{ $issue->workOrder->wo_number }}
                                                     </a>
                                                 @else

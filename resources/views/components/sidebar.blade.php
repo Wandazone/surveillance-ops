@@ -5,7 +5,6 @@
 
     // Route active states
     $dashboardActive = request()->routeIs('dashboard');
-    $kanbanActive = request()->routeIs('kanban*');
 
     $shiftTeamsActive = request()->routeIs('shift-teams*');
     $shiftRosterActive = request()->routeIs('shift-schedules*');
@@ -105,13 +104,6 @@
                 <svg class="{{ $dashboardActive ? $iconActive : $iconIdle }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
                 <span data-sidebar-collapsible class="truncate">Dashboard</span>
             </a>
-
-            @can('kanban.view')
-                <a href="{{ route('kanban') }}" title="Kanban Board" class="{{ $navBase }} {{ $kanbanActive ? $navActive : $navIdle }}" aria-current="{{ $kanbanActive ? 'page' : 'false' }}">
-                    <svg class="{{ $kanbanActive ? $iconActive : $iconIdle }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="5" height="18" rx="1"/><rect x="10" y="3" width="5" height="12" rx="1"/><rect x="17" y="3" width="5" height="15" rx="1"/></svg>
-                    <span data-sidebar-collapsible class="truncate">Kanban Board</span>
-                </a>
-            @endcan
         </div>
 
         {{-- SHIFT OPERATIONS --}}

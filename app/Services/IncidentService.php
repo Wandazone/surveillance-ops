@@ -126,9 +126,6 @@ class IncidentService
             $incident->incident_number = sprintf('INC-%s-%04d', $datePart, $incident->id);
             $incident->saveQuietly();
 
-            // Auto-initialize the 7 standard enterprise stakeholder rows
-            $incident->ensureStandardStakeholdersInitialized();
-
             $footageNote = $footageAvailability !== FootageAvailability::UNAVAILABLE
                 ? " (CCTV Footage: {$footageAvailability->label()})"
                 : '';
@@ -339,10 +336,18 @@ class IncidentService
             $evidencePhotos = isset($data['evidence_photos']) && is_array($data['evidence_photos']) ? $data['evidence_photos'] : [];
             $attachmentUrl = $data['attachment_url'] ?? ($evidencePhotos[0]['url'] ?? null);
 
-            $stakeholder = IncidentStakeholder::create([
-                'incident_id' => $incident->id,
+            // Reuse any untouched legacy NOT_CONTACTED placeholder row for the same department to avoid duplicates
+            $existingPlaceholder = $incident->stakeholders()
+                ->where('department', $data['department'])
+                ->where('status', StakeholderStatus::NOT_CONTACTED->value)
+                ->whereNull('pic_name')
+                ->whereNull('action_summary')
+                ->whereNull('resolution_notes')
+                ->first();
+
+            $payload = [
                 'department' => $data['department'],
-                'department_description' => $data['department_description'] ?? 'Custom department / external party',
+                'department_description' => $data['department_description'] ?? ($existingPlaceholder?->department_description ?: 'Custom department / external party'),
                 'pic_name' => $data['pic_name'] ?? null,
                 'pic_contact' => $data['pic_contact'] ?? null,
                 'status' => $status,
@@ -351,7 +356,17 @@ class IncidentService
                 'attachment_url' => $attachmentUrl,
                 'evidence_photos' => $evidencePhotos,
                 'updated_by' => $actor->id,
-            ]);
+            ];
+
+            if ($existingPlaceholder) {
+                $existingPlaceholder->update($payload);
+                $stakeholder = $existingPlaceholder;
+            } else {
+                $stakeholder = IncidentStakeholder::create(array_merge(
+                    ['incident_id' => $incident->id],
+                    $payload
+                ));
+            }
 
             if (! empty($evidencePhotos)) {
                 $incident->evidence_photos = $this->evidencePhotoService->appendPreservingExisting(

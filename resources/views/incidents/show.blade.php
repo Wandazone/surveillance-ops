@@ -66,11 +66,135 @@
             </x-slot:actions>
         </x-page-header>
 
-        <div class="grid gap-8 lg:grid-cols-[1fr_300px]">
-            {{-- Main Column --}}
-            <div class="min-w-0 space-y-8">
+        @php
+            $totalChronologyCount = $incident->chronologies->count();
+            $pdfChronologyCount = $incident->chronologies->where('include_in_pdf', true)->count();
+            $visibleStakeholders = $incident->stakeholders
+                ->reject(fn ($s): bool => $s->status === \App\Enums\StakeholderStatus::NOT_CONTACTED
+                    && empty($s->pic_name)
+                    && empty($s->action_summary)
+                    && empty($s->resolution_notes)
+                    && empty($s->attachment_url)
+                    && empty($s->evidence_photos)
+                    && $s->updates->isEmpty())
+                ->values();
+            $allowedTransitions = $incident->status->manualTransitions();
+            $statusFormInitiallyOpen = $errors->hasAny(['status', 'notes', 'resolution_notes']);
+        @endphp
 
-                {{-- 1. Surveillance Incident Information (Flat Hairline Ledger) --}}
+        <div class="min-w-0 space-y-6">
+            {{-- Top Incident Control Bar (Full-Width Flat Hairline) --}}
+            <section
+                aria-label="Incident Status and Lifecycle Control"
+                x-data="{ showStatusForm: @js($statusFormInitiallyOpen) }"
+                class="divide-y divide-border border-y border-border bg-surface"
+            >
+                <div class="flex flex-wrap items-center justify-between gap-3 px-5 py-3 text-xs">
+                    <div class="flex flex-wrap items-center gap-x-5 gap-y-2">
+                        <div class="flex items-center gap-2.5">
+                            <span class="text-[11px] font-bold tracking-wider text-text-secondary uppercase">Status</span>
+                            <span class="inline-flex rounded border px-2.5 py-0.5 text-xs font-bold uppercase {{ $incident->status->value === 'open' ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200' : ($incident->status->value === 'investigating' ? 'border-blue-300 bg-blue-50 text-blue-900 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-200' : ($incident->status->value === 'monitoring' ? 'border-purple-300 bg-purple-50 text-purple-900 dark:border-purple-800 dark:bg-purple-950/40 dark:text-purple-200' : ($incident->status->value === 'resolved' ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200' : 'border-border bg-surface-muted text-text-primary'))) }}">
+                                {{ $incident->status->label() }}
+                            </span>
+                        </div>
+
+                        <div class="hidden h-4 w-px bg-border sm:block" aria-hidden="true"></div>
+
+                        <div class="flex items-center gap-4 tabular-nums">
+                            <span>
+                                <span class="text-text-secondary">Kronologi PDF:</span>
+                                <strong class="ml-1 font-mono font-bold text-text-primary">{{ $pdfChronologyCount }} / {{ $totalChronologyCount }}</strong>
+                            </span>
+                            <span>
+                                <span class="text-text-secondary">Stakeholder:</span>
+                                <strong class="ml-1 font-mono font-bold text-text-primary">{{ $visibleStakeholders->count() }}</strong>
+                            </span>
+                        </div>
+
+                        @if ($incident->technicianTicket)
+                            <div class="hidden h-4 w-px bg-border sm:block" aria-hidden="true"></div>
+                            <a href="{{ route('technician-tickets.show', $incident->technicianTicket) }}" class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-accent-text hover:underline">
+                                <span>CM: {{ $incident->technicianTicket->ticket_number }}</span>
+                                <span class="font-sans text-[11px] font-medium text-text-secondary">({{ $incident->technicianTicket->status->label() }})</span>
+                            </a>
+                        @elseif ($incident->workOrder)
+                            <div class="hidden h-4 w-px bg-border sm:block" aria-hidden="true"></div>
+                            <a href="{{ route('work-orders.show', $incident->workOrder) }}" class="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-purple-700 hover:underline dark:text-purple-400">
+                                <span>WO: {{ $incident->workOrder->wo_number }}</span>
+                                <span class="font-sans text-[11px] font-medium text-text-secondary">({{ $incident->workOrder->status->label() }})</span>
+                            </a>
+                        @endif
+                    </div>
+
+                    @can('incidents.update')
+                        @if (count($allowedTransitions) > 0)
+                            <button
+                                type="button"
+                                @click="showStatusForm = !showStatusForm"
+                                :aria-expanded="String(showStatusForm)"
+                                class="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border bg-surface px-3 py-1.5 text-xs font-semibold text-text-primary transition-colors hover:border-text-secondary/40 hover:bg-surface-muted focus-visible:ring-2 focus-visible:ring-focus-ring/40 focus-visible:outline-none"
+                            >
+                                <span x-text="showStatusForm ? 'Tutup Form Status' : 'Ubah Status'">Ubah Status</span>
+                                <svg class="size-3.5 text-text-secondary transition-transform duration-150" :class="showStatusForm ? 'rotate-180' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                            </button>
+                        @endif
+                    @endcan
+                </div>
+
+                @if ($incident->hasPendingStakeholders() && $incident->status->value !== 'closed')
+                    <div class="border-l-2 border-amber-600 bg-amber-50/70 px-5 py-2 text-[11px] leading-4 text-amber-950 dark:border-amber-400 dark:bg-amber-950/30 dark:text-amber-200">
+                        Outstanding stakeholder follow-ups exist. Resolving individual stakeholders does not automatically close this incident.
+                    </div>
+                @endif
+
+                @can('incidents.update')
+                    @if (count($allowedTransitions) > 0)
+                        <form
+                            x-show="showStatusForm"
+                            x-cloak
+                            method="POST"
+                            action="{{ route('incidents.update-status', $incident) }}"
+                            class="bg-surface-muted/35 px-5 py-4 text-xs"
+                        >
+                            @csrf
+                            @method('PATCH')
+                            <div class="grid gap-3 md:grid-cols-[240px_1fr_auto] md:items-end">
+                                <div>
+                                    <label for="incident-status-select" class="block text-[11px] font-bold tracking-wider text-text-secondary uppercase">Update Incident Lifecycle</label>
+                                    <select id="incident-status-select" name="status" class="mt-1.5 w-full rounded-md border border-border bg-surface px-3 py-2 text-xs text-text-primary focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-focus-ring/30 focus-visible:outline-none">
+                                        @foreach ($allowedTransitions as $target)
+                                            <option value="{{ $target->value }}" @selected(old('status') === $target->value)>Mark as {{ $target->label() }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+
+                                <div>
+                                    <label for="incident-status-notes" class="block text-[11px] font-semibold text-text-secondary">Resolution / Update Notes</label>
+                                    <input
+                                        id="incident-status-notes"
+                                        type="text"
+                                        name="notes"
+                                        value="{{ old('notes') }}"
+                                        placeholder="Ringkasan tindak lanjut atau resolusi (wajib diisi saat status Closed)…"
+                                        class="mt-1.5 w-full rounded-md border border-border bg-surface px-3 py-2 text-xs text-text-primary focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-focus-ring/30 focus-visible:outline-none"
+                                    />
+                                </div>
+
+                                <div class="flex items-center gap-2">
+                                    <button type="submit" class="cursor-pointer rounded-md bg-accent-solid px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-accent-solid-hover focus-visible:ring-2 focus-visible:ring-focus-ring/40 focus-visible:outline-none">
+                                        Update Overall Status
+                                    </button>
+                                    <button type="button" @click="showStatusForm = false" class="cursor-pointer rounded-md border border-border bg-surface px-3 py-2 text-xs font-semibold text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary">
+                                        Batal
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    @endif
+                @endcan
+            </section>
+
+            {{-- 1. Surveillance Incident Information (Flat Hairline Ledger) --}}
                 <section aria-label="Surveillance Incident Information" class="border-y border-border bg-surface">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-surface-muted/40 px-5 py-3">
                         <h2 class="text-xs font-bold tracking-wider text-text-primary uppercase">Surveillance Incident Information</h2>
@@ -82,7 +206,7 @@
                     <dl class="grid grid-cols-2 divide-y divide-border text-xs sm:grid-cols-4 sm:divide-y-0">
                         <div class="border-r border-b border-border px-5 py-3.5">
                             <dt class="text-[11px] font-semibold tracking-wider text-text-secondary uppercase">Category / Type</dt>
-                            <dd class="mt-1 font-semibold text-text-primary">{{ $incident->incident_type->label() }}</dd>
+                            <dd class="mt-1 font-semibold text-text-primary">{{ $incident->incidentTypeLabel() }}</dd>
                         </div>
                         <div class="border-b border-border px-5 py-3.5 sm:border-r">
                             <dt class="text-[11px] font-semibold tracking-wider text-text-secondary uppercase">Severity</dt>
@@ -177,316 +301,258 @@
                 {{-- 2. Evidence Library & Chronology Timeline --}}
                 @include('incidents.partials.evidence-chronology-workspace', ['incident' => $incident])
 
-                {{-- 3. Incident Escalation & Stakeholder Resolution --}}
+                {{-- 3. Incident Escalation & Stakeholder Resolution (Optional, Added On-Demand) --}}
                 <section aria-label="Incident Escalation and Stakeholder Resolution" class="border-y border-border bg-surface">
-                    <div class="border-b border-border px-5 pt-4">
-                        <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div class="border-b border-border px-5 {{ $visibleStakeholders->isNotEmpty() ? 'pt-4' : 'py-3.5' }}">
+                        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <div class="min-w-0">
-                                <h2 class="text-sm font-bold tracking-tight text-text-primary">Incident Escalation &amp; Stakeholder Resolution</h2>
-                                <p class="mt-0.5 text-xs text-text-secondary">Multi-department operational dispatch, communication tracking, and resolution timeline.</p>
+                                <div class="flex items-center gap-2">
+                                    <h2 class="text-sm font-bold tracking-tight text-text-primary">Incident Escalation &amp; Stakeholder Resolution</h2>
+                                    <span class="rounded border border-border bg-surface-muted px-1.5 py-0.5 text-[11px] font-medium text-text-secondary">Optional</span>
+                                </div>
+                                <p class="mt-0.5 text-xs text-text-secondary">Tambahkan departemen atau pihak terkait hanya jika insiden ini perlu dieskalasi dan dikoordinasikan.</p>
                             </div>
                             @can('incidents.update')
-                                <button type="button" @click="showAddModal = true" class="shrink-0 cursor-pointer rounded-md bg-accent-solid px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent-solid-hover">
+                                <button type="button" @click="showAddModal = true" class="shrink-0 cursor-pointer rounded-md bg-accent-solid px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-accent-solid-hover focus-visible:ring-2 focus-visible:ring-focus-ring/40 focus-visible:outline-none">
                                     + Add Stakeholder
                                 </button>
                             @endcan
                         </div>
 
-                        {{-- Stakeholder Underline Tabs --}}
-                        <div class="mt-4 flex flex-wrap items-center gap-5" role="group" aria-label="Filter stakeholders by status">
-                            <button type="button" @click="activeTab = 'all'"
-                                :class="activeTab === 'all' ? 'border-accent-solid text-accent-text' : 'border-transparent text-text-secondary hover:text-text-primary'"
-                                class="-mb-px cursor-pointer border-b-2 pb-2.5 text-xs font-semibold transition-colors">
-                                All (<span class="font-mono tabular-nums">{{ $incident->stakeholders->count() }}</span>)
-                            </button>
-                            <button type="button" @click="activeTab = 'pending'"
-                                :class="activeTab === 'pending' ? 'border-accent-solid text-accent-text' : 'border-transparent text-text-secondary hover:text-text-primary'"
-                                class="-mb-px cursor-pointer border-b-2 pb-2.5 text-xs font-semibold transition-colors">
-                                Pending Contact (<span class="font-mono tabular-nums">{{ $incident->stakeholders->whereIn('status', [\App\Enums\StakeholderStatus::NOT_CONTACTED, \App\Enums\StakeholderStatus::CONTACTED])->count() }}</span>)
-                            </button>
-                            <button type="button" @click="activeTab = 'active'"
-                                :class="activeTab === 'active' ? 'border-accent-solid text-accent-text' : 'border-transparent text-text-secondary hover:text-text-primary'"
-                                class="-mb-px cursor-pointer border-b-2 pb-2.5 text-xs font-semibold transition-colors">
-                                In Triage / Active (<span class="font-mono tabular-nums">{{ $incident->stakeholders->whereIn('status', [\App\Enums\StakeholderStatus::ACKNOWLEDGED, \App\Enums\StakeholderStatus::IN_PROGRESS, \App\Enums\StakeholderStatus::MONITORING])->count() }}</span>)
-                            </button>
-                            <button type="button" @click="activeTab = 'resolved'"
-                                :class="activeTab === 'resolved' ? 'border-accent-solid text-accent-text' : 'border-transparent text-text-secondary hover:text-text-primary'"
-                                class="-mb-px cursor-pointer border-b-2 pb-2.5 text-xs font-semibold transition-colors">
-                                Resolved / Closed (<span class="font-mono tabular-nums">{{ $incident->stakeholders->whereIn('status', [\App\Enums\StakeholderStatus::RESOLVED, \App\Enums\StakeholderStatus::NOT_REQUIRED])->count() }}</span>)
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left text-xs">
-                            <thead class="border-b border-border bg-surface-muted/40 text-[11px] font-semibold tracking-wider text-text-secondary uppercase">
-                                <tr>
-                                    <th scope="col" class="py-2.5 pr-3 pl-5">Department</th>
-                                    <th scope="col" class="px-3 py-2.5">Status</th>
-                                    <th scope="col" class="px-3 py-2.5">PIC &amp; Contact</th>
-                                    <th scope="col" class="px-3 py-2.5">Action / Summary</th>
-                                    <th scope="col" class="px-3 py-2.5">Timeline</th>
-                                    <th scope="col" class="py-2.5 pr-5 pl-3 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-border text-text-primary">
-                                @forelse ($incident->stakeholders as $stk)
-                                    @php $cat = $stk->status->category(); @endphp
-                                    <tr x-show="activeTab === 'all' || activeTab === '{{ $cat }}'" class="transition-colors hover:bg-surface-muted/50">
-                                        <td class="py-3 pr-3 pl-5 align-top">
-                                            <div class="font-semibold text-text-primary">{{ $stk->department }}</div>
-                                            <p class="mt-0.5 text-[11px] text-text-secondary">{{ $stk->department_description ?? 'Enterprise Stakeholder' }}</p>
-                                            @if ($stk->attachment_url)
-                                                <a href="{{ $stk->attachment_url }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block font-mono text-[11px] text-accent-text hover:underline">
-                                                    Attachment Ref
-                                                </a>
-                                            @endif
-                                        </td>
-                                        <td class="px-3 py-3 align-top whitespace-nowrap">
-                                            <span class="inline-flex rounded px-2 py-0.5 text-[11px] font-semibold uppercase {{ $stk->status->badgeClass() }}">
-                                                {{ $stk->status->label() }}
-                                            </span>
-                                            @if ($stk->updater)
-                                                <p class="mt-1 text-[11px] text-text-secondary">by {{ $stk->updater->name }}</p>
-                                            @endif
-                                        </td>
-                                        <td class="px-3 py-3 align-top">
-                                            @if ($stk->pic_name)
-                                                <div class="font-medium text-text-primary">{{ $stk->pic_name }}</div>
-                                                <p class="font-mono text-[11px] text-text-secondary">{{ $stk->pic_contact ?? '-' }}</p>
-                                            @else
-                                                <span class="text-[11px] text-text-secondary">Not Assigned</span>
-                                            @endif
-                                        </td>
-                                        <td class="max-w-xs px-3 py-3 align-top">
-                                            @if ($stk->action_summary)
-                                                <p class="font-medium text-text-primary">{{ $stk->action_summary }}</p>
-                                            @endif
-                                            @if ($stk->resolution_notes)
-                                                <p class="mt-1 text-[11px] text-emerald-700 dark:text-emerald-400">
-                                                    <strong>Resolution:</strong> {{ $stk->resolution_notes }}
-                                                </p>
-                                            @endif
-                                            @if (! empty($stk->evidence_photos) && is_array($stk->evidence_photos))
-                                                <x-evidence-photo-uploader
-                                                    :existing="$stk->evidence_photos"
-                                                    :readonly="true"
-                                                    :compact="true"
-                                                />
-                                            @endif
-                                            @if (! $stk->action_summary && ! $stk->resolution_notes && empty($stk->evidence_photos))
-                                                <span class="text-[11px] text-text-secondary">No action recorded</span>
-                                            @endif
-                                        </td>
-                                        <td class="px-3 py-3 align-top text-[11px] whitespace-nowrap tabular-nums text-text-secondary">
-                                            @if ($stk->escalated_at)
-                                                <div>Escalated: <span class="font-medium text-text-primary">{{ $stk->escalated_at->format('d M H:i') }}</span></div>
-                                            @endif
-                                            @if ($stk->acknowledged_at)
-                                                <div>Ack: <span class="font-medium text-text-primary">{{ $stk->acknowledged_at->format('d M H:i') }}</span></div>
-                                            @endif
-                                            @if ($stk->resolved_at)
-                                                <div class="text-emerald-700 dark:text-emerald-400">Resolved: <span class="font-medium">{{ $stk->resolved_at->format('d M H:i') }}</span></div>
-                                            @endif
-                                            @if (! $stk->escalated_at && ! $stk->acknowledged_at && ! $stk->resolved_at)
-                                                <span>-</span>
-                                            @endif
-                                        </td>
-                                        <td class="py-3 pr-5 pl-3 align-top text-right whitespace-nowrap">
-                                            <div class="inline-flex items-center gap-3">
-                                                @can('incidents.update')
-                                                    <button type="button" @click="editStakeholder = {{ Js::from($stk) }}" class="cursor-pointer text-xs font-semibold text-accent-text hover:underline">
-                                                        Update
-                                                    </button>
-                                                @endcan
-                                                @if ($stk->updates->count() > 0)
-                                                    <button type="button" @click="historyStakeholder = {{ Js::from($stk) }}" class="cursor-pointer text-xs font-semibold text-text-secondary hover:text-text-primary hover:underline">
-                                                        History ({{ $stk->updates->count() }})
-                                                    </button>
-                                                @endif
-                                            </div>
-                                        </td>
-                                    </tr>
-                                @empty
-                                    <tr>
-                                        <td colspan="6" class="px-5 py-8 text-center text-xs text-text-secondary">
-                                            No stakeholder escalations recorded.
-                                        </td>
-                                    </tr>
-                                @endforelse
-                            </tbody>
-                        </table>
-                    </div>
-                </section>
-
-                {{-- 4. Incident Activity & Audit History --}}
-                <section aria-label="Incident Activity and Audit History" class="border-y border-border bg-surface">
-                    <div class="flex items-center justify-between border-b border-border bg-surface-muted/40 px-5 py-3">
-                        <h2 class="text-xs font-bold tracking-wider text-text-primary uppercase">Incident Activity &amp; Audit History</h2>
-                        <span class="font-mono text-[11px] font-semibold tabular-nums text-text-secondary">{{ $incident->events->count() }} event(s)</span>
-                    </div>
-
-                    <div class="divide-y divide-border">
-                        @forelse ($incident->events as $event)
-                            <div class="grid gap-1.5 px-5 py-3 text-xs sm:grid-cols-[135px_1fr]">
-                                <div class="font-mono text-[11px] tabular-nums text-text-secondary">
-                                    {{ $event->created_at->format('d M Y H:i:s') }}
-                                </div>
-                                <div class="min-w-0">
-                                    <div class="flex flex-wrap items-baseline justify-between gap-2">
-                                        <span class="text-[11px] font-bold tracking-wide text-text-primary uppercase">{{ str_replace('_', ' ', $event->event_type) }}</span>
-                                        <span class="text-[11px] text-text-secondary">{{ $event->actor?->name ?? 'System' }}</span>
-                                    </div>
-                                    <p class="mt-0.5 leading-5 text-text-primary">{{ $event->notes }}</p>
-                                    @if (! empty($event->metadata['evidence_photos']) && is_array($event->metadata['evidence_photos']))
-                                        <div class="mt-2">
-                                            <x-evidence-photo-uploader
-                                                :existing="$event->metadata['evidence_photos']"
-                                                :readonly="true"
-                                                :compact="true"
-                                            />
-                                        </div>
-                                    @endif
-                                </div>
-                            </div>
-                        @empty
-                            <p class="px-5 py-6 text-xs text-text-secondary">No activity recorded yet.</p>
-                        @endforelse
-                    </div>
-                </section>
-            </div>
-
-            {{-- Right Control Rail (Sticky Flat Hairline) --}}
-            @php
-                $totalChronologyCount = $incident->chronologies->count();
-                $pdfChronologyCount = $incident->chronologies->where('include_in_pdf', true)->count();
-                $totalStakeholderCount = $incident->stakeholders->count();
-                $activeStakeholderCount = $incident->stakeholders
-                    ->filter(fn ($s): bool => $s->status !== \App\Enums\StakeholderStatus::NOT_CONTACTED)
-                    ->count();
-            @endphp
-            <aside aria-label="Incident Control Rail" class="lg:sticky lg:top-20 lg:self-start">
-                <div class="divide-y divide-border border-y border-border bg-surface">
-                    {{-- Header --}}
-                    <div class="flex items-center justify-between gap-2 bg-surface-muted/40 px-4 py-3">
-                        <h2 class="text-xs font-bold tracking-wider text-text-primary uppercase">Incident Control</h2>
-                        <span class="font-mono text-[11px] font-semibold tabular-nums text-text-secondary">{{ $incident->incident_number }}</span>
-                    </div>
-
-                    {{-- Status & Readiness Strip --}}
-                    <div class="space-y-3.5 p-4 text-xs">
-                        <div>
-                            <span class="inline-flex rounded border px-2.5 py-1 text-xs font-bold uppercase {{ $incident->status->value === 'open' ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200' : ($incident->status->value === 'investigating' ? 'border-blue-300 bg-blue-50 text-blue-900 dark:border-blue-800 dark:bg-blue-950/40 dark:text-blue-200' : ($incident->status->value === 'monitoring' ? 'border-purple-300 bg-purple-50 text-purple-900 dark:border-purple-800 dark:bg-purple-950/40 dark:text-purple-200' : ($incident->status->value === 'resolved' ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200' : 'border-border bg-surface-muted text-text-primary'))) }}">
-                                {{ $incident->status->label() }}
-                            </span>
-                        </div>
-
-                        <dl class="grid grid-cols-2 divide-x divide-border border-y border-border bg-surface-muted/30">
-                            <div class="px-3 py-2">
-                                <dt class="text-[11px] font-medium text-text-secondary">Kronologi PDF</dt>
-                                <dd class="mt-0.5 font-mono text-xs font-bold tabular-nums text-text-primary">
-                                    {{ $pdfChronologyCount }} / {{ $totalChronologyCount }}
-                                </dd>
-                            </div>
-                            <div class="px-3 py-2">
-                                <dt class="text-[11px] font-medium text-text-secondary">Stakeholder Aktif</dt>
-                                <dd class="mt-0.5 font-mono text-xs font-bold tabular-nums text-text-primary">
-                                    {{ $activeStakeholderCount }} / {{ $totalStakeholderCount }}
-                                </dd>
-                            </div>
-                        </dl>
-
-                        @if ($incident->hasPendingStakeholders() && $incident->status->value !== 'closed')
-                            <div class="border-l-2 border-amber-600 bg-amber-50/70 px-3 py-2 text-[11px] leading-4 text-amber-950 dark:border-amber-400 dark:bg-amber-950/30 dark:text-amber-200">
-                                Outstanding stakeholder follow-ups exist. Resolving individual stakeholders does not automatically close this incident.
-                            </div>
-                        @endif
-                    </div>
-
-                    {{-- Supervisor Verification --}}
-                    <div class="space-y-2.5 p-4 text-xs">
-                        <p class="text-[11px] font-bold tracking-wider text-text-secondary uppercase">Supervisor Verification</p>
-                        @if ($incident->supervisor_verified_at)
-                            <div class="border-l-2 border-emerald-600 bg-emerald-50/70 px-3 py-2 text-emerald-900 dark:border-emerald-400 dark:bg-emerald-950/30 dark:text-emerald-200">
-                                <div class="font-semibold">Verified by {{ $incident->supervisorVerifier?->name ?? 'Supervisor' }}</div>
-                                <div class="mt-0.5 font-mono text-[11px] tabular-nums">{{ $incident->supervisor_verified_at->format('d M Y H:i') }}</div>
-                            </div>
-                        @else
-                            <div class="space-y-2.5">
-                                <div class="flex items-start gap-2">
-                                    <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-500" aria-hidden="true"></span>
-                                    <div>
-                                        <span class="font-semibold text-text-primary">Unverified</span>
-                                        <span class="block text-[11px] text-text-secondary">Pending review (non-blocking)</span>
-                                    </div>
-                                </div>
-                                @if (auth()->user()->hasRole(['Supervisor', 'SRV Engineer', 'Admin', 'Administrator']))
-                                    <form method="POST" action="{{ route('incidents.verify', $incident) }}">
-                                        @csrf
-                                        <button type="submit" class="w-full cursor-pointer rounded-md border border-emerald-600/40 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-900 transition-colors hover:bg-emerald-100 focus-visible:ring-2 focus-visible:ring-focus-ring/40 focus-visible:outline-none dark:border-emerald-500/40 dark:bg-emerald-950/40 dark:text-emerald-200 dark:hover:bg-emerald-950/70">
-                                            Verify Follow-ups
-                                        </button>
-                                    </form>
-                                @endif
-                            </div>
-                        @endif
-                    </div>
-
-                    {{-- Status Transition Form --}}
-                    @can('incidents.update')
-                        @php $allowed = $incident->status->manualTransitions(); @endphp
-                        @if (count($allowed) > 0)
-                            <form method="POST" action="{{ route('incidents.update-status', $incident) }}" class="space-y-3 p-4 text-xs">
-                                @csrf
-                                @method('PATCH')
-                                <div>
-                                    <label for="incident-status-select" class="block text-[11px] font-bold tracking-wider text-text-secondary uppercase">Update Incident Lifecycle</label>
-                                    <select id="incident-status-select" name="status" class="mt-1.5 w-full rounded-md border border-border bg-surface px-3 py-2 text-xs text-text-primary focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-focus-ring/30 focus-visible:outline-none">
-                                        @foreach ($allowed as $target)
-                                            <option value="{{ $target->value }}">Mark as {{ $target->label() }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div>
-                                    <label for="incident-status-notes" class="block text-[11px] font-semibold text-text-secondary">Resolution / Update Notes</label>
-                                    <textarea id="incident-status-notes" name="notes" rows="3" placeholder="Ringkasan tindak lanjut atau resolusi (wajib untuk Closed)…" class="mt-1 w-full rounded-md border border-border bg-surface px-3 py-2 text-xs text-text-primary focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-focus-ring/30 focus-visible:outline-none">{{ old('notes') }}</textarea>
-                                </div>
-                                <button type="submit" class="w-full cursor-pointer rounded-md bg-accent-solid py-2 text-xs font-semibold text-white transition-colors hover:bg-accent-solid-hover focus-visible:ring-2 focus-visible:ring-focus-ring/40 focus-visible:outline-none">
-                                    Update Overall Status
+                        @if ($visibleStakeholders->isNotEmpty())
+                            {{-- Stakeholder Underline Tabs --}}
+                            <div class="mt-4 flex flex-wrap items-center gap-5" role="group" aria-label="Filter stakeholders by status">
+                                <button type="button" @click="activeTab = 'all'"
+                                    :class="activeTab === 'all' ? 'border-accent-solid text-accent-text' : 'border-transparent text-text-secondary hover:text-text-primary'"
+                                    class="-mb-px cursor-pointer border-b-2 pb-2.5 text-xs font-semibold transition-colors">
+                                    All (<span class="font-mono tabular-nums">{{ $visibleStakeholders->count() }}</span>)
                                 </button>
-                            </form>
+                                <button type="button" @click="activeTab = 'pending'"
+                                    :class="activeTab === 'pending' ? 'border-accent-solid text-accent-text' : 'border-transparent text-text-secondary hover:text-text-primary'"
+                                    class="-mb-px cursor-pointer border-b-2 pb-2.5 text-xs font-semibold transition-colors">
+                                    Pending Contact (<span class="font-mono tabular-nums">{{ $visibleStakeholders->whereIn('status', [\App\Enums\StakeholderStatus::NOT_CONTACTED, \App\Enums\StakeholderStatus::CONTACTED])->count() }}</span>)
+                                </button>
+                                <button type="button" @click="activeTab = 'active'"
+                                    :class="activeTab === 'active' ? 'border-accent-solid text-accent-text' : 'border-transparent text-text-secondary hover:text-text-primary'"
+                                    class="-mb-px cursor-pointer border-b-2 pb-2.5 text-xs font-semibold transition-colors">
+                                    In Triage / Active (<span class="font-mono tabular-nums">{{ $visibleStakeholders->whereIn('status', [\App\Enums\StakeholderStatus::ACKNOWLEDGED, \App\Enums\StakeholderStatus::IN_PROGRESS, \App\Enums\StakeholderStatus::MONITORING])->count() }}</span>)
+                                </button>
+                                <button type="button" @click="activeTab = 'resolved'"
+                                    :class="activeTab === 'resolved' ? 'border-accent-solid text-accent-text' : 'border-transparent text-text-secondary hover:text-text-primary'"
+                                    class="-mb-px cursor-pointer border-b-2 pb-2.5 text-xs font-semibold transition-colors">
+                                    Resolved / Closed (<span class="font-mono tabular-nums">{{ $visibleStakeholders->whereIn('status', [\App\Enums\StakeholderStatus::RESOLVED, \App\Enums\StakeholderStatus::NOT_REQUIRED])->count() }}</span>)
+                                </button>
+                            </div>
                         @endif
-                    @endcan
+                    </div>
 
-                    {{-- Conditional Read-Only Linked CM Ticket / Work Order (only when already linked) --}}
-                    @if ($incident->technicianTicket)
-                        <div class="space-y-1.5 p-4 text-xs">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-bold tracking-wider text-text-secondary uppercase">Linked CM Ticket</span>
-                                <span class="text-[11px] font-semibold text-accent-text">{{ $incident->technicianTicket->status->label() }}</span>
-                            </div>
-                            <a href="{{ route('technician-tickets.show', $incident->technicianTicket) }}" class="block font-mono text-sm font-bold text-accent-text hover:underline">
-                                {{ $incident->technicianTicket->ticket_number }}
-                            </a>
-                            <p class="font-medium text-text-primary">{{ $incident->technicianTicket->title }}</p>
-                            <p class="text-[11px] text-text-secondary">
-                                Assigned: <strong class="text-text-primary">{{ $incident->technicianTicket->assignee?->name ?? 'CM Queue (Unassigned)' }}</strong>
-                            </p>
+                    @if ($visibleStakeholders->isEmpty())
+                        <div class="px-5 py-6 text-center text-xs text-text-secondary">
+                            Belum ada eskalasi stakeholder pada insiden ini. Klik <strong class="font-semibold text-text-primary">+ Add Stakeholder</strong> bila perlu mencatat koordinasi departemen.
                         </div>
-                    @elseif ($incident->workOrder)
-                        <div class="space-y-1.5 p-4 text-xs">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-[11px] font-bold tracking-wider text-text-secondary uppercase">Linked Work Order</span>
-                                <span class="text-[11px] font-semibold text-purple-700 dark:text-purple-400">{{ $incident->workOrder->status->label() }}</span>
-                            </div>
-                            <div class="font-mono text-sm font-bold text-purple-700 dark:text-purple-400">{{ $incident->workOrder->wo_number }}</div>
-                            <p class="text-[11px] text-text-secondary">
-                                Assigned: <strong class="text-text-primary">{{ $incident->workOrder->assignee?->name ?? 'Unassigned' }}</strong>
-                            </p>
+                    @else
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-xs">
+                                <thead class="border-b border-border bg-surface-muted/40 text-[11px] font-semibold tracking-wider text-text-secondary uppercase">
+                                    <tr>
+                                        <th scope="col" class="py-2.5 pr-3 pl-5">Department</th>
+                                        <th scope="col" class="px-3 py-2.5">Status</th>
+                                        <th scope="col" class="px-3 py-2.5">PIC &amp; Contact</th>
+                                        <th scope="col" class="px-3 py-2.5">Action / Summary</th>
+                                        <th scope="col" class="px-3 py-2.5">Timeline</th>
+                                        <th scope="col" class="py-2.5 pr-5 pl-3 text-right">Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-border text-text-primary">
+                                    @foreach ($visibleStakeholders as $stk)
+                                        @php $cat = $stk->status->category(); @endphp
+                                        <tr x-show="activeTab === 'all' || activeTab === '{{ $cat }}'" class="transition-colors hover:bg-surface-muted/50">
+                                            <td class="py-3 pr-3 pl-5 align-top">
+                                                <div class="font-semibold text-text-primary">{{ $stk->department }}</div>
+                                                <p class="mt-0.5 text-[11px] text-text-secondary">{{ $stk->department_description ?? 'Enterprise Stakeholder' }}</p>
+                                                @if ($stk->attachment_url)
+                                                    <a href="{{ $stk->attachment_url }}" target="_blank" rel="noopener noreferrer" class="mt-1 inline-block font-mono text-[11px] text-accent-text hover:underline">
+                                                        Attachment Ref
+                                                    </a>
+                                                @endif
+                                            </td>
+                                            <td class="px-3 py-3 align-top whitespace-nowrap">
+                                                <span class="inline-flex rounded px-2 py-0.5 text-[11px] font-semibold uppercase {{ $stk->status->badgeClass() }}">
+                                                    {{ $stk->status->label() }}
+                                                </span>
+                                                @if ($stk->updater)
+                                                    <p class="mt-1 text-[11px] text-text-secondary">by {{ $stk->updater->name }}</p>
+                                                @endif
+                                            </td>
+                                            <td class="px-3 py-3 align-top">
+                                                @if ($stk->pic_name)
+                                                    <div class="font-medium text-text-primary">{{ $stk->pic_name }}</div>
+                                                    <p class="font-mono text-[11px] text-text-secondary">{{ $stk->pic_contact ?? '-' }}</p>
+                                                @else
+                                                    <span class="text-[11px] text-text-secondary">Not Assigned</span>
+                                                @endif
+                                            </td>
+                                            <td class="max-w-xs px-3 py-3 align-top">
+                                                @if ($stk->action_summary)
+                                                    <p class="font-medium text-text-primary">{{ $stk->action_summary }}</p>
+                                                @endif
+                                                @if ($stk->resolution_notes)
+                                                    <p class="mt-1 text-[11px] text-emerald-700 dark:text-emerald-400">
+                                                        <strong>Resolution:</strong> {{ $stk->resolution_notes }}
+                                                    </p>
+                                                @endif
+                                                @if (! empty($stk->evidence_photos) && is_array($stk->evidence_photos))
+                                                    <x-evidence-photo-uploader
+                                                        :existing="$stk->evidence_photos"
+                                                        :readonly="true"
+                                                        :compact="true"
+                                                    />
+                                                @endif
+                                                @if (! $stk->action_summary && ! $stk->resolution_notes && empty($stk->evidence_photos))
+                                                    <span class="text-[11px] text-text-secondary">No action recorded</span>
+                                                @endif
+                                            </td>
+                                            <td class="px-3 py-3 align-top text-[11px] whitespace-nowrap tabular-nums text-text-secondary">
+                                                @if ($stk->escalated_at)
+                                                    <div>Escalated: <span class="font-medium text-text-primary">{{ $stk->escalated_at->format('d M H:i') }}</span></div>
+                                                @endif
+                                                @if ($stk->acknowledged_at)
+                                                    <div>Ack: <span class="font-medium text-text-primary">{{ $stk->acknowledged_at->format('d M H:i') }}</span></div>
+                                                @endif
+                                                @if ($stk->resolved_at)
+                                                    <div class="text-emerald-700 dark:text-emerald-400">Resolved: <span class="font-medium">{{ $stk->resolved_at->format('d M H:i') }}</span></div>
+                                                @endif
+                                                @if (! $stk->escalated_at && ! $stk->acknowledged_at && ! $stk->resolved_at)
+                                                    <span>-</span>
+                                                @endif
+                                            </td>
+                                            <td class="py-3 pr-5 pl-3 align-top text-right whitespace-nowrap">
+                                                <div class="inline-flex items-center gap-3">
+                                                    @can('incidents.update')
+                                                        <button type="button" @click="editStakeholder = {{ Js::from($stk) }}" class="cursor-pointer text-xs font-semibold text-accent-text hover:underline">
+                                                            Update
+                                                        </button>
+                                                    @endcan
+                                                    @if ($stk->updates->count() > 0)
+                                                        <button type="button" @click="historyStakeholder = {{ Js::from($stk) }}" class="cursor-pointer text-xs font-semibold text-text-secondary hover:text-text-primary hover:underline">
+                                                            History ({{ $stk->updates->count() }})
+                                                        </button>
+                                                    @endif
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
                         </div>
                     @endif
+                </section>
+
+            {{-- 4. Incident Activity & Audit History (Collapsible Dropdown Panel) --}}
+            @php
+                $orderedEvents = $incident->events->reverse()->values();
+                $latestEvent = $orderedEvents->first();
+            @endphp
+            <section
+                aria-label="Incident Activity and Audit History"
+                x-data="{ openAudit: false, auditFilter: 'all' }"
+                class="border-y border-border bg-surface"
+            >
+                <div class="flex flex-wrap items-center justify-between gap-3 bg-surface-muted/40 px-5 py-3">
+                    <button
+                        type="button"
+                        @click="openAudit = !openAudit"
+                        :aria-expanded="String(openAudit)"
+                        aria-controls="incident-audit-history-panel"
+                        class="flex min-w-0 flex-1 cursor-pointer items-center gap-3 text-left focus-visible:rounded focus-visible:ring-2 focus-visible:ring-focus-ring/40 focus-visible:outline-none"
+                    >
+                        <svg class="size-4 shrink-0 text-text-secondary transition-transform duration-150" :class="openAudit ? 'rotate-90' : ''" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <path d="m9 18 6-6-6-6" />
+                        </svg>
+                        <span class="text-xs font-bold tracking-wider text-text-primary uppercase">Incident Activity &amp; Audit History</span>
+                        <span class="rounded border border-border bg-surface px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums text-text-secondary">
+                            {{ $orderedEvents->count() }} event(s)
+                        </span>
+                        @if ($latestEvent)
+                            <span class="hidden truncate text-[11px] text-text-secondary md:inline">
+                                Terakhir: <strong class="font-semibold text-text-primary">{{ str_replace('_', ' ', strtoupper($latestEvent->event_type)) }}</strong>
+                                ({{ $latestEvent->created_at->format('d M Y H:i') }})
+                            </span>
+                        @endif
+                    </button>
+
+                    <div class="flex shrink-0 items-center gap-2">
+                        <div x-show="openAudit" x-cloak>
+                            <label for="audit-event-filter" class="sr-only">Filter kategori aktivitas</label>
+                            <select
+                                id="audit-event-filter"
+                                x-model="auditFilter"
+                                class="rounded-md border border-border bg-surface px-2.5 py-1 text-[11px] font-medium text-text-primary focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-focus-ring/30 focus-visible:outline-none"
+                            >
+                                <option value="all">Semua Aktivitas</option>
+                                <option value="evidence">Bukti &amp; Kronologi</option>
+                                <option value="workflow">Status &amp; Stakeholder</option>
+                                <option value="report">Email &amp; PDF</option>
+                            </select>
+                        </div>
+
+                        <button
+                            type="button"
+                            @click="openAudit = !openAudit"
+                            :aria-expanded="String(openAudit)"
+                            aria-controls="incident-audit-history-panel"
+                            class="cursor-pointer rounded-md border border-border bg-surface px-2.5 py-1 text-[11px] font-semibold text-text-secondary transition-colors hover:bg-surface-muted hover:text-text-primary focus-visible:ring-2 focus-visible:ring-focus-ring/40 focus-visible:outline-none"
+                            x-text="openAudit ? 'Sembunyikan' : 'Tampilkan'"
+                        >
+                            Tampilkan
+                        </button>
+                    </div>
                 </div>
-            </aside>
+
+                <div
+                    id="incident-audit-history-panel"
+                    x-show="openAudit"
+                    x-cloak
+                    class="sidebar-scroll max-h-[420px] divide-y divide-border overflow-y-auto border-t border-border"
+                >
+                    @forelse ($orderedEvents as $event)
+                        @php
+                            $etype = (string) $event->event_type;
+                            $eventGroup = match (true) {
+                                in_array($etype, ['chronology_pdf_exported', 'incident_emailed'], true) => 'report',
+                                str_starts_with($etype, 'evidence_') || str_starts_with($etype, 'chronology_') => 'evidence',
+                                default => 'workflow',
+                            };
+                        @endphp
+                        <div
+                            x-show="auditFilter === 'all' || auditFilter === '{{ $eventGroup }}'"
+                            class="grid gap-1.5 px-5 py-3 text-xs sm:grid-cols-[145px_1fr]"
+                        >
+                            <div class="font-mono text-[11px] tabular-nums text-text-secondary">
+                                {{ $event->created_at->format('d M Y H:i:s') }}
+                            </div>
+                            <div class="min-w-0">
+                                <div class="flex flex-wrap items-baseline justify-between gap-2">
+                                    <span class="text-[11px] font-bold tracking-wide text-text-primary uppercase">{{ str_replace('_', ' ', $event->event_type) }}</span>
+                                    <span class="text-[11px] text-text-secondary">{{ $event->actor?->name ?? 'System' }}</span>
+                                </div>
+                                <p class="mt-0.5 leading-5 text-text-primary">{{ $event->notes }}</p>
+                                @if (! empty($event->metadata['evidence_photos']) && is_array($event->metadata['evidence_photos']))
+                                    <div class="mt-2">
+                                        <x-evidence-photo-uploader
+                                            :existing="$event->metadata['evidence_photos']"
+                                            :readonly="true"
+                                            :compact="true"
+                                        />
+                                    </div>
+                                @endif
+                            </div>
+                        </div>
+                    @empty
+                        <p class="px-5 py-6 text-xs text-text-secondary">No activity recorded yet.</p>
+                    @endforelse
+                </div>
+            </section>
         </div>
 
         {{-- MODAL: Forward Incident Report via Email --}}
@@ -687,16 +753,38 @@
                     </button>
                 </div>
 
-                <form action="{{ route('incidents.stakeholders.store', $incident) }}" method="POST" enctype="multipart/form-data" class="flex-1 space-y-4 overflow-y-auto overscroll-contain p-5 text-xs">
+                <form
+                    action="{{ route('incidents.stakeholders.store', $incident) }}"
+                    method="POST"
+                    enctype="multipart/form-data"
+                    x-data="{ dept: '', desc: '' }"
+                    class="flex-1 space-y-4 overflow-y-auto overscroll-contain p-5 text-xs"
+                >
                     @csrf
                     <div>
+                        <p class="text-[11px] font-semibold text-text-secondary">Pilih Cepat Departemen Standar (Opsional)</p>
+                        <div class="mt-1.5 flex flex-wrap gap-1.5">
+                            @foreach (\App\Models\IncidentStakeholder::STANDARD_DEPARTMENTS as $stdDept => $stdDesc)
+                                <button
+                                    type="button"
+                                    @click="dept = @js($stdDept); desc = @js($stdDesc);"
+                                    :class="dept === @js($stdDept) ? 'border-accent bg-accent/10 text-accent-text' : 'border-border bg-surface text-text-secondary hover:bg-surface-muted hover:text-text-primary'"
+                                    class="cursor-pointer rounded border px-2 py-1 text-[11px] font-semibold transition-colors"
+                                >
+                                    {{ $stdDept }}
+                                </button>
+                            @endforeach
+                        </div>
+                    </div>
+
+                    <div>
                         <label for="add-stk-dept" class="block font-semibold text-text-primary">Department / Organization Name <span class="text-red-700 dark:text-red-400">*</span></label>
-                        <input id="add-stk-dept" type="text" name="department" required placeholder="e.g. Fire Department, CCTV Vendor, Local Security Unit…" class="mt-1.5 w-full rounded-md border border-border bg-surface px-3 py-2 text-xs text-text-primary focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-focus-ring/30 focus-visible:outline-none" />
+                        <input id="add-stk-dept" type="text" name="department" x-model="dept" required placeholder="e.g. PHD, OHSS, Fire Department, CCTV Vendor…" class="mt-1.5 w-full rounded-md border border-border bg-surface px-3 py-2 text-xs text-text-primary focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-focus-ring/30 focus-visible:outline-none" />
                     </div>
 
                     <div>
                         <label for="add-stk-desc" class="block font-semibold text-text-primary">Description / Responsibility Scope</label>
-                        <input id="add-stk-desc" type="text" name="department_description" placeholder="e.g. Emergency response, vendor hardware SLA support…" class="mt-1.5 w-full rounded-md border border-border bg-surface px-3 py-2 text-xs text-text-primary focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-focus-ring/30 focus-visible:outline-none" />
+                        <input id="add-stk-desc" type="text" name="department_description" x-model="desc" placeholder="e.g. Emergency response, safety coordination, vendor support…" class="mt-1.5 w-full rounded-md border border-border bg-surface px-3 py-2 text-xs text-text-primary focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-focus-ring/30 focus-visible:outline-none" />
                     </div>
 
                     <div class="grid grid-cols-2 gap-3">
@@ -704,7 +792,7 @@
                             <label for="add-stk-status" class="block font-semibold text-text-primary">Initial Status</label>
                             <select id="add-stk-status" name="status" class="mt-1.5 w-full rounded-md border border-border bg-surface px-3 py-2 text-xs text-text-primary focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-focus-ring/30 focus-visible:outline-none">
                                 @foreach (\App\Enums\StakeholderStatus::cases() as $stkStatus)
-                                    <option value="{{ $stkStatus->value }}">{{ $stkStatus->label() }}</option>
+                                    <option value="{{ $stkStatus->value }}" @selected($stkStatus === \App\Enums\StakeholderStatus::CONTACTED)>{{ $stkStatus->label() }}</option>
                                 @endforeach
                             </select>
                         </div>

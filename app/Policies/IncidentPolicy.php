@@ -57,7 +57,7 @@ class IncidentPolicy
 
     public function isSupervisorOverride(User $user, Incident $incident): bool
     {
-        return $incident->status === IncidentStatus::CLOSED || $incident->supervisor_verified_at !== null
+        return $incident->status === IncidentStatus::CLOSED
             ? $user->hasRole(self::SUPERVISOR_OVERRIDE_ROLES)
             : false;
     }

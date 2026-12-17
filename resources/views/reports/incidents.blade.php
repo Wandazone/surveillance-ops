@@ -119,14 +119,13 @@
         <div class="rounded-lg border border-slate-200 bg-white p-5 shadow-xs">
             <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-900 pb-3 border-b border-slate-100">Incidents by Equipment Category</h3>
             <div class="mt-4 space-y-3">
-                @foreach (\App\Enums\IncidentType::cases() as $t)
+                @foreach ($metrics['by_type'] as $typeKey => $count)
                     @php
-                        $count = $metrics['by_type'][$t->value] ?? 0;
                         $pct = $metrics['total_incidents'] > 0 ? round(($count / $metrics['total_incidents']) * 100, 1) : 0;
                     @endphp
                     <div>
                         <div class="flex items-center justify-between text-xs mb-1">
-                            <span class="font-medium text-slate-700">{{ $t->label() }}</span>
+                            <span class="font-medium text-slate-700">{{ \App\Enums\IncidentType::labelFor($typeKey) }}</span>
                             <span class="font-semibold text-slate-900">{{ $count }} ({{ $pct }}%)</span>
                         </div>
                         <div class="w-full bg-slate-100 rounded-full h-2">

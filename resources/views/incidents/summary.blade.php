@@ -109,17 +109,11 @@
                 <p class="text-[11px] text-slate-400 mt-0.5">Surveillance & security occurrence types</p>
             </div>
             <div class="space-y-3">
-                @php
-                    $typeLabels = [];
-                    foreach (\App\Enums\IncidentType::cases() as $t) {
-                        $typeLabels[$t->value] = $t->label();
-                    }
-                @endphp
                 @forelse ($metrics['by_type'] as $typeKey => $count)
                     @if ($count > 0)
                         <div>
                             <div class="flex items-center justify-between text-xs mb-1">
-                                <span class="font-medium text-slate-700">{{ $typeLabels[$typeKey] ?? ucfirst(str_replace('_', ' ', $typeKey)) }}</span>
+                                <span class="font-medium text-slate-700">{{ \App\Enums\IncidentType::labelFor($typeKey) }}</span>
                                 <span class="font-bold text-slate-900">{{ $count }}</span>
                             </div>
                             <div class="h-2 w-full rounded-full bg-slate-100 overflow-hidden">
@@ -240,7 +234,7 @@
                                 {{ $inc->occurred_at->format('d M Y H:i') }}
                             </td>
                             <td class="px-5 py-3 font-medium text-slate-800">
-                                {{ $inc->incident_type->label() }}
+                                {{ $inc->incidentTypeLabel() }}
                             </td>
                             <td class="px-5 py-3">
                                 <p class="font-medium text-slate-900">{{ $inc->title }}</p>

@@ -201,7 +201,7 @@
         </tr>
         <tr>
             <td class="meta-label">Jenis Insiden</td>
-            <td>{{ $incident->incident_type->label() }}</td>
+            <td>{{ $incident->incidentTypeLabel() }}</td>
             <td class="meta-label">Severity</td>
             <td>{{ $incident->severity->label() }}</td>
         </tr>
@@ -214,14 +214,8 @@
         <tr>
             <td class="meta-label">Shift / Pelapor</td>
             <td>{{ $incident->shift?->name ?? '-' }} · {{ $incident->reporter?->name ?? 'System' }}</td>
-            <td class="meta-label">Verifikasi SPV</td>
-            <td>
-                @if ($incident->supervisor_verified_at)
-                    {{ $incident->supervisorVerifier?->name ?? 'Supervisor' }} ({{ $incident->supervisor_verified_at->format('d M Y H:i') }})
-                @else
-                    Belum diverifikasi
-                @endif
-            </td>
+            <td class="meta-label">Equipment Ref</td>
+            <td>{{ $incident->equipment_reference ?: '-' }}</td>
         </tr>
         @if ($incident->footage_availability || $incident->footage_storage_location || $incident->footage_reference || $incident->footage_time_range)
             <tr>

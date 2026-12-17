@@ -886,6 +886,7 @@ class OperationalCommandCenterService
             ->whereIn('incident_type', [
                 IncidentType::UNAUTHORIZED_ACCESS->value,
                 IncidentType::SUSPICIOUS_ACTIVITY->value,
+                IncidentType::SHIFT_OBSERVATION->value,
                 IncidentType::OPERATIONAL_OBSERVATION->value,
             ])
             ->latest('occurred_at')

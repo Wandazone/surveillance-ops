@@ -369,29 +369,34 @@ class IncidentEvidenceAndChronologyTest extends TestCase
             ])
             ->assertCreated();
 
-        // Verified incident locks Operator CCTV, allows SRV Engineer to link & unlink (original file preserved)
-        $verifiedIncident = $this->createIncident([
+        // Closed incident locks Operator CCTV from linking evidence, allows SRV Engineer to link & unlink (original file preserved)
+        $this->actingAs($this->operator)
+            ->postJson(route('incidents.evidences.link', $closedIncident), ['paths' => ['AUDIT_KEEP.jpg']])
+            ->assertForbidden();
+
+        $this->actingAs($this->engineer)
+            ->postJson(route('incidents.evidences.link', $closedIncident), ['paths' => ['AUDIT_KEEP.jpg']])
+            ->assertCreated();
+
+        $ev = IncidentEvidence::where('incident_id', $closedIncident->id)->firstOrFail();
+
+        $this->actingAs($this->engineer)
+            ->deleteJson(route('incidents.evidences.destroy', [$closedIncident, $ev]))
+            ->assertOk();
+
+        $this->assertSoftDeleted('incident_evidences', ['id' => $ev->id]);
+        Storage::disk('incident_nas')->assertExists('AUDIT_KEEP.jpg');
+
+        // Unclosed incident remains editable by Operator CCTV even if historical supervisor_verified_at is set
+        $historicallyVerifiedIncident = $this->createIncident([
             'incident_number' => 'INC-20261217-0066',
             'supervisor_verified_at' => Carbon::now(),
             'supervisor_verified_by' => $this->engineer->id,
         ]);
 
         $this->actingAs($this->operator)
-            ->postJson(route('incidents.evidences.link', $verifiedIncident), ['paths' => ['AUDIT_KEEP.jpg']])
-            ->assertForbidden();
-
-        $this->actingAs($this->engineer)
-            ->postJson(route('incidents.evidences.link', $verifiedIncident), ['paths' => ['AUDIT_KEEP.jpg']])
+            ->postJson(route('incidents.evidences.link', $historicallyVerifiedIncident), ['paths' => ['AUDIT_KEEP.jpg']])
             ->assertCreated();
-
-        $ev = IncidentEvidence::where('incident_id', $verifiedIncident->id)->firstOrFail();
-
-        $this->actingAs($this->engineer)
-            ->deleteJson(route('incidents.evidences.destroy', [$verifiedIncident, $ev]))
-            ->assertOk();
-
-        $this->assertSoftDeleted('incident_evidences', ['id' => $ev->id]);
-        Storage::disk('incident_nas')->assertExists('AUDIT_KEEP.jpg');
 
         // Chronology entry update & delete by operator on open incident
         $entry = IncidentChronology::create([
@@ -562,13 +567,16 @@ class IncidentEvidenceAndChronologyTest extends TestCase
             'updated_by' => $this->operator->id,
         ]);
 
-        // Detail page renders email forwarding & full PDF controls
+        // Detail page renders top control bar, email forwarding, full PDF controls, and collapsible audit history
         $this->actingAs($this->operator)
             ->get(route('incidents.show', $incident))
             ->assertOk()
             ->assertSee('Forward ke Email')
             ->assertSee('Copy Ringkasan Email')
             ->assertSee('Export Full PDF')
+            ->assertSee('Ubah Status')
+            ->assertSee('incident-audit-history-panel')
+            ->assertDontSee('Supervisor Verification')
             ->assertSee('mailto:');
 
         // Full PDF export records active stakeholder count (excludes NOT_CONTACTED)

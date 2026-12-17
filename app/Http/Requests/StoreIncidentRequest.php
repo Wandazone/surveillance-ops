@@ -6,6 +6,7 @@ use App\Enums\FootageAvailability;
 use App\Enums\IncidentSeverity;
 use App\Enums\IncidentType;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Enum;
 
 class StoreIncidentRequest extends FormRequest
@@ -23,7 +24,7 @@ class StoreIncidentRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:200'],
             'description' => ['required', 'string'],
-            'incident_type' => ['required', new Enum(IncidentType::class)],
+            'incident_type' => ['required', 'string', Rule::in(IncidentType::activeValues())],
             'severity' => ['required', new Enum(IncidentSeverity::class)],
             'location_id' => ['nullable', 'exists:locations,id'],
             'equipment_reference' => ['nullable', 'string', 'max:120'],

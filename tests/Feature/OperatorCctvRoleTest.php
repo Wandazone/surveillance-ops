@@ -54,13 +54,12 @@ class OperatorCctvRoleTest extends TestCase
         }
     }
 
-    public function test_operator_cctv_does_not_have_administrative_or_kanban_permissions(): void
+    public function test_operator_cctv_does_not_have_administrative_permissions(): void
     {
         $operator = User::factory()->create();
         $operator->assignRole('Operator CCTV');
 
         $forbiddenPermissions = [
-            'kanban.view',
             'replacement.approve',
             'damages.scrap',
             'adjustments.create',

@@ -88,10 +88,12 @@ class IncidentController extends Controller
         $shifts = Shift::active()->get();
         $locations = Location::where('is_active', true)->get();
         $currentShift = $this->shiftResolver->getCurrentShift();
-        $types = IncidentType::cases();
+        $types = IncidentType::activeCases();
+        $groupedTypes = IncidentType::groupedOptions();
+        $typeMetaMap = IncidentType::frontendMetaMap();
         $severities = IncidentSeverity::cases();
 
-        return view('incidents.create', compact('shifts', 'locations', 'currentShift', 'types', 'severities'));
+        return view('incidents.create', compact('shifts', 'locations', 'currentShift', 'types', 'groupedTypes', 'typeMetaMap', 'severities'));
     }
 
     public function store(StoreIncidentRequest $request): RedirectResponse|JsonResponse
@@ -123,7 +125,6 @@ class IncidentController extends Controller
 
     public function show(Incident $incident): View|JsonResponse
     {
-        $incident->ensureStandardStakeholdersInitialized();
         $incident->load([
             'shift',
             'location',

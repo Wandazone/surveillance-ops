@@ -28,7 +28,7 @@ enum WorkOrderStatus: string
     }
 
     /**
-     * Canonical CM lifecycle (WORKFLOWS.md §A). Kanban columns derive from this.
+     * Canonical CM lifecycle (WORKFLOWS.md §A).
      *
      * @return list<self>
      */
@@ -60,18 +60,5 @@ enum WorkOrderStatus: string
             self::IN_PROGRESS, self::PENDING_APPROVAL, self::COMPLETED, self::CLOSED => 'work-orders.execute',
             default => 'work-orders.assign',
         };
-    }
-
-    /**
-     * Statuses shown as Kanban columns (terminal CANCELLED is excluded).
-     *
-     * @return list<self>
-     */
-    public static function kanbanColumns(): array
-    {
-        return [
-            self::DRAFT, self::SUBMITTED, self::ASSIGNED, self::IN_PROGRESS,
-            self::PENDING_APPROVAL, self::COMPLETED, self::CLOSED,
-        ];
     }
 }

@@ -374,7 +374,7 @@
             <div class="flex shrink-0 flex-wrap items-center gap-2">
                 @if ($isLocked)
                     <span class="inline-flex items-center gap-1.5 border border-amber-300 bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-900 dark:border-amber-800 dark:bg-amber-950/50 dark:text-amber-200">
-                        {{ $canManage ? 'Verified / Closed (Supervisor Override Active)' : 'Locked (Verified / Closed)' }}
+                        {{ $canManage ? 'Closed (Supervisor Override Active)' : 'Locked (Closed)' }}
                     </span>
                 @endif
                 @can('exportChronologyPdf', $incident)

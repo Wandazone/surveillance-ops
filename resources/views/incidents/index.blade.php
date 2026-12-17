@@ -44,12 +44,19 @@
         </div>
 
         <div>
-            <label class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Incident Type</label>
-            <select name="incident_type" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus:border-primary focus:outline-hidden">
+            <label for="filter-incident-type" class="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">Incident Type</label>
+            <select id="filter-incident-type" name="incident_type" class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-focus-ring/30 focus-visible:outline-none">
                 <option value="">All Types</option>
-                @foreach (\App\Enums\IncidentType::cases() as $tp)
-                    <option value="{{ $tp->value }}" @selected(($filters['incident_type'] ?? '') === $tp->value)>{{ $tp->label() }}</option>
+                @foreach (\App\Enums\IncidentType::groupedOptions() as $group)
+                    <optgroup label="{{ $group['label'] }}">
+                        @foreach ($group['options'] as $opt)
+                            <option value="{{ $opt['value'] }}" @selected(($filters['incident_type'] ?? '') === $opt['value'])>{{ $opt['label'] }}</option>
+                        @endforeach
+                    </optgroup>
                 @endforeach
+                @if (! empty($filters['incident_type']) && ! in_array($filters['incident_type'], \App\Enums\IncidentType::activeValues(), true))
+                    <option value="{{ $filters['incident_type'] }}" selected>{{ \App\Enums\IncidentType::labelFor($filters['incident_type']) }}</option>
+                @endif
             </select>
         </div>
 
@@ -116,7 +123,7 @@
                             </span>
                         </td>
                         <td class="px-4 py-3 font-medium text-slate-800">
-                            {{ $inc->incident_type->label() }}
+                            {{ $inc->incidentTypeLabel() }}
                         </td>
                         <td class="px-4 py-3">
                             <p class="font-medium text-slate-900">{{ $inc->title }}</p>

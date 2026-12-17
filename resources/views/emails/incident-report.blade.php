@@ -26,7 +26,7 @@
                 </tr>
                 <tr>
                     <td style="padding:7px 10px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:700;color:#475569;">Jenis Insiden</td>
-                    <td style="padding:7px 10px;border:1px solid #e2e8f0;">{{ $incident->incident_type->label() }}</td>
+                    <td style="padding:7px 10px;border:1px solid #e2e8f0;">{{ $incident->incidentTypeLabel() }}</td>
                 </tr>
                 <tr>
                     <td style="padding:7px 10px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:700;color:#475569;">Waktu &amp; Lokasi</td>
@@ -35,16 +35,6 @@
                 <tr>
                     <td style="padding:7px 10px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:700;color:#475569;">Pelapor / Shift</td>
                     <td style="padding:7px 10px;border:1px solid #e2e8f0;">{{ $incident->reporter?->name ?? 'System' }} ({{ $incident->shift?->name ?? 'General Shift' }})</td>
-                </tr>
-                <tr>
-                    <td style="padding:7px 10px;border:1px solid #e2e8f0;background:#f8fafc;font-weight:700;color:#475569;">Verifikasi SPV</td>
-                    <td style="padding:7px 10px;border:1px solid #e2e8f0;">
-                        @if ($incident->supervisor_verified_at)
-                            {{ $incident->supervisorVerifier?->name ?? 'Supervisor' }} ({{ $incident->supervisor_verified_at->format('d M Y H:i') }})
-                        @else
-                            Belum diverifikasi
-                        @endif
-                    </td>
                 </tr>
             </table>
 

@@ -100,7 +100,7 @@ class IncidentToWorkOrderIntegrationTest extends TestCase
         $this->assertSame(1, WorkOrder::where('incident_id', $incident->id)->count());
     }
 
-    public function test_escalated_work_order_appears_in_kanban_board_data(): void
+    public function test_escalated_work_order_appears_in_work_orders_index(): void
     {
         $incident = Incident::factory()->create(['status' => IncidentStatus::OPEN]);
 
@@ -111,13 +111,12 @@ class IncidentToWorkOrderIntegrationTest extends TestCase
 
         $wo = WorkOrder::where('incident_id', $incident->id)->first();
 
-        // Supervisor inspects Kanban data
+        // Supervisor inspects Work Orders index
         $response = $this->actingAs($this->supervisor)
-            ->getJson(route('kanban.work-orders'));
+            ->get(route('work-orders.index'));
 
         $response->assertOk()
-            ->assertJsonPath('data.columns.submitted.items.0.wo_number', $wo->wo_number)
-            ->assertJsonPath('data.columns.submitted.items.0.incident_number', $incident->incident_number);
+            ->assertSee($wo->wo_number);
     }
 
     public function test_completing_work_order_synchronizes_incident_to_resolved(): void
@@ -137,7 +136,7 @@ class IncidentToWorkOrderIntegrationTest extends TestCase
 
         // Step 2: Start work
         $this->actingAs($this->engineer)
-            ->post(route('kanban.transition', $wo), [
+            ->patch(route('work-orders.transition', $wo), [
                 'status' => WorkOrderStatus::IN_PROGRESS->value,
             ]);
 
@@ -146,7 +145,7 @@ class IncidentToWorkOrderIntegrationTest extends TestCase
 
         // Step 3: Engineer requests approval
         $this->actingAs($this->engineer)
-            ->post(route('kanban.transition', $wo), [
+            ->patch(route('work-orders.transition', $wo), [
                 'status' => WorkOrderStatus::PENDING_APPROVAL->value,
                 'notes' => 'Field repair finished. Requesting verification.',
             ]);
@@ -162,7 +161,7 @@ class IncidentToWorkOrderIntegrationTest extends TestCase
 
         // Step 4: Supervisor completes work order
         $this->actingAs($this->supervisor)
-            ->post(route('kanban.transition', $wo), [
+            ->patch(route('work-orders.transition', $wo), [
                 'status' => WorkOrderStatus::COMPLETED->value,
                 'notes' => 'Field repair verified. PoE adapter replaced.',
             ]);
@@ -200,7 +199,7 @@ class IncidentToWorkOrderIntegrationTest extends TestCase
 
         // Supervisor closes completed work order
         $this->actingAs($this->supervisor)
-            ->post(route('kanban.transition', $wo), [
+            ->patch(route('work-orders.transition', $wo), [
                 'status' => WorkOrderStatus::CLOSED->value,
                 'notes' => 'Post-repair verification passed 48h uptime soak.',
             ]);

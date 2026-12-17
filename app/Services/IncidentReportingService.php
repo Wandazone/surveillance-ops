@@ -45,7 +45,7 @@ class IncidentReportingService
         $total = $incidents->count();
 
         $byType = [];
-        foreach (IncidentType::cases() as $type) {
+        foreach (IncidentType::activeCases() as $type) {
             $byType[$type->value] = 0;
         }
 
@@ -62,7 +62,7 @@ class IncidentReportingService
         $escalationDurations = [];
 
         foreach ($incidents as $inc) {
-            $typeKey = $inc->incident_type->value;
+            $typeKey = $inc->incidentTypeKey();
             $sevKey = $inc->severity->value;
             $statKey = $inc->status->value;
 
@@ -133,7 +133,7 @@ class IncidentReportingService
                 $inc->location?->name ?? '-',
                 $inc->equipment_reference ?? '-',
                 $inc->title,
-                $inc->incident_type->label(),
+                $inc->incidentTypeLabel(),
                 $inc->severity->label(),
                 $inc->status->label(),
                 $inc->reporter?->name,
@@ -180,14 +180,11 @@ class IncidentReportingService
             '====================================================',
             'Kode Insiden   : '.($incident->incident_number ?: '-'),
             'Judul          : '.$incident->title,
-            'Jenis / Level  : '.$incident->incident_type->label().' / '.$incident->severity->label(),
+            'Jenis / Level  : '.$incident->incidentTypeLabel().' / '.$incident->severity->label(),
             'Status         : '.$incident->status->label(),
             'Waktu Kejadian : '.($incident->occurred_at?->format('d M Y H:i') ?? '-'),
             'Lokasi / Site  : '.($incident->location?->name ?? 'Unspecified Location'),
             'Shift / Pelapor: '.($incident->shift?->name ?? '-').' / '.($incident->reporter?->name ?? 'System'),
-            'Verifikasi SPV : '.($incident->supervisor_verified_at
-                ? ($incident->supervisorVerifier?->name ?? 'Supervisor').' ('.$incident->supervisor_verified_at->format('d M Y H:i').')'
-                : 'Belum diverifikasi'),
             '',
             'URAIAN KEJADIAN:',
             trim((string) $incident->description),

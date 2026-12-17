@@ -17,9 +17,9 @@
                         Create Work Order
                     </a>
                 @endcan
-                @can('kanban.view')
-                    <a href="{{ route('kanban') }}" class="rounded-md border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-primary transition-colors hover:border-text-secondary/40 hover:bg-surface-muted">
-                        Open Kanban Board
+                @can('work-orders.view')
+                    <a href="{{ route('work-orders.index') }}" class="rounded-md border border-border bg-surface px-3.5 py-1.5 text-xs font-semibold text-text-primary transition-colors hover:border-text-secondary/40 hover:bg-surface-muted">
+                        View Work Orders
                     </a>
                 @endcan
             </div>

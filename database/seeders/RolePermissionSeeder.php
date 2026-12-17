@@ -17,7 +17,6 @@ class RolePermissionSeeder extends Seeder
     private const CANONICAL_ROLE_PERMISSIONS = [
         'SRV Engineer' => [
             'dashboard.view',
-            'kanban.view',
             'users.manage',
             'audit.view',
             'reports.view',
@@ -194,7 +193,6 @@ class RolePermissionSeeder extends Seeder
      */
     private const PERMISSIONS = [
         'dashboard.view',
-        'kanban.view',
         'items.view',
         'items.create',
         'items.update',

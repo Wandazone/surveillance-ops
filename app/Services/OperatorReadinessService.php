@@ -155,7 +155,7 @@ class OperatorReadinessService
                             'notes' => "Issue re-confirmed during Readiness Check #{$check->check_number} by {$operator->name}. Linked to existing ticket.",
                         ]);
                     } else {
-                        // Create a new CM Work Order in Kanban queue
+                        // Create a new CM Work Order in the maintenance queue
                         $priority = $itemEnum->defaultPriority();
 
                         $workOrder = new WorkOrder([

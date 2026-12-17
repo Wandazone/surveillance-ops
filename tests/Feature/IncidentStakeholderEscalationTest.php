@@ -53,7 +53,7 @@ class IncidentStakeholderEscalationTest extends TestCase
             'shift_date' => now()->format('Y-m-d'),
             'occurred_at' => now()->format('Y-m-d H:i:s'),
             'equipment_reference' => 'CAM-ENTRANCE-04',
-            'incident_type' => IncidentType::SECURITY_BREACH->value,
+            'incident_type' => IncidentType::UNAUTHORIZED_ACCESS->value,
             'severity' => IncidentSeverity::HIGH->value,
             'title' => 'Tailgating incident detected at North Gate',
             'description' => 'Unidentified individual tailgated an authorized employee through turnstile.',
@@ -75,21 +75,16 @@ class IncidentStakeholderEscalationTest extends TestCase
         $this->assertSame('EXP-20261028-0830-NG4.mp4', $incident->footage_reference);
         $this->assertSame('2026-10-28 08:15:00 - 08:35:00', $incident->footage_time_range);
 
-        // Verify standard stakeholders were automatically initialized
-        $this->assertCount(7, $incident->stakeholders);
-        $expectedDepartments = [
-            'Department Estate',
-            'UMT',
-            'PHD',
-            'Infra',
-            'CSD',
-            'BKO',
-            'OHSS',
-        ];
-        $this->assertEqualsCanonicalizing(
-            $expectedDepartments,
-            $incident->stakeholders->pluck('department')->all()
-        );
+        // Stakeholder escalation is optional and starts empty until added via + Add Stakeholder
+        $this->assertCount(0, $incident->stakeholders);
+
+        $this->actingAs($this->operator)
+            ->get(route('incidents.show', $incident))
+            ->assertOk()
+            ->assertSee('Belum ada eskalasi stakeholder pada insiden ini');
+
+        $incident->refresh();
+        $this->assertCount(0, $incident->stakeholders);
     }
 
     public function test_operator_can_create_incident_when_footage_is_unavailable_without_blocking(): void
@@ -98,7 +93,7 @@ class IncidentStakeholderEscalationTest extends TestCase
             'shift_id' => $this->shift->id,
             'shift_date' => now()->format('Y-m-d'),
             'occurred_at' => now()->format('Y-m-d H:i:s'),
-            'incident_type' => IncidentType::SAFETY_HAZARD->value,
+            'incident_type' => IncidentType::AREA_HAZARD->value,
             'severity' => IncidentSeverity::MEDIUM->value,
             'title' => 'Water ponding near corridor B',
             'description' => 'Leak reported by patrolling security guard.',
@@ -119,23 +114,45 @@ class IncidentStakeholderEscalationTest extends TestCase
         $this->assertNull($incident->footage_storage_location);
     }
 
-    public function test_show_page_auto_initializes_standard_stakeholders_for_existing_incidents(): void
+    public function test_show_page_keeps_stakeholders_optional_and_hides_untouched_legacy_placeholders(): void
     {
         $incident = Incident::factory()->create([
             'reported_by' => $this->operator->id,
         ]);
         $this->assertCount(0, $incident->stakeholders);
 
+        // Visiting show does not auto-create 7 blank rows
         $this->actingAs($this->operator)
             ->get(route('incidents.show', $incident))
             ->assertOk()
             ->assertSeeText('Incident Escalation & Stakeholder Resolution')
-            ->assertSee('Department Estate')
-            ->assertSee('CSD')
-            ->assertSee('BKO');
+            ->assertSeeText('Belum ada eskalasi stakeholder pada insiden ini');
 
         $incident->refresh();
-        $this->assertCount(7, $incident->stakeholders);
+        $this->assertCount(0, $incident->stakeholders);
+
+        // Even if an older incident has untouched legacy NOT_CONTACTED placeholders, adding via + Add Stakeholder activates without duplicates
+        $incident->ensureStandardStakeholdersInitialized();
+        $this->assertCount(7, $incident->fresh()->stakeholders);
+
+        $this->actingAs($this->operator)
+            ->post(route('incidents.stakeholders.store', $incident), [
+                'department' => 'PHD',
+                'department_description' => 'Department-specific operational matters',
+                'status' => StakeholderStatus::CONTACTED->value,
+                'pic_name' => 'Rudy',
+                'pic_contact' => '08081',
+                'action_summary' => 'Sudah follow up',
+            ])
+            ->assertRedirect();
+
+        // Still 7 rows in DB (reused PHD placeholder instead of creating an 8th row), and show page renders active PHD cleanly
+        $this->assertCount(7, $incident->fresh()->stakeholders);
+        $this->actingAs($this->operator)
+            ->get(route('incidents.show', $incident))
+            ->assertOk()
+            ->assertSeeText('Sudah follow up')
+            ->assertDontSeeText('NOT CONTACTED');
     }
 
     public function test_operator_can_update_stakeholder_and_audit_history_is_preserved(): void
@@ -418,8 +435,8 @@ class IncidentStakeholderEscalationTest extends TestCase
         $this->actingAs($this->operator)
             ->get(route('incidents.show', $incident))
             ->assertOk()
-            ->assertSeeText('Pending review (non-blocking)')
-            ->assertDontSeeText('Verify Follow-ups');
+            ->assertDontSeeText('Verify Follow-ups')
+            ->assertDontSeeText('Supervisor Verification');
 
         $this->actingAs($this->operator)
             ->post(route('incidents.verify', $incident), [

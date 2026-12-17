@@ -37,7 +37,7 @@ class AuthorizationFoundationTest extends TestCase
             ->assertOk();
     }
 
-    public function test_administrator_receives_every_administrative_permission_including_kanban(): void
+    public function test_administrator_receives_every_administrative_permission(): void
     {
         $user = User::factory()->create();
         $user->assignRole('Administrator');
@@ -49,7 +49,7 @@ class AuthorizationFoundationTest extends TestCase
             $this->assertTrue($user->hasPermissionTo($permission));
         }
 
-        $this->assertTrue($user->hasPermissionTo('kanban.view'));
+        $this->assertTrue($user->hasPermissionTo('work-orders.view'));
     }
 
     public function test_user_policy_uses_manage_users_permission(): void

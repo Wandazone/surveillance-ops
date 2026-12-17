@@ -40,7 +40,6 @@ class DevelopmentTechnicianSeederTest extends TestCase
             $this->assertTrue($user->hasRole('Technician'));
             $this->assertTrue($user->is_active);
             $this->assertTrue(Hash::check('dev-technician-password', $user->password));
-            $this->assertFalse($user->hasPermissionTo('kanban.view'));
             $this->assertTrue($user->hasPermissionTo('work-orders.execute'));
             $this->assertFalse($user->hasPermissionTo('users.manage'));
         }

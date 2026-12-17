@@ -11,7 +11,6 @@ use App\Http\Controllers\IncidentChronologyController;
 use App\Http\Controllers\IncidentController;
 use App\Http\Controllers\IncidentEvidenceController;
 use App\Http\Controllers\IntegratedHandoverController;
-use App\Http\Controllers\KanbanController;
 use App\Http\Controllers\MaintenanceReportController;
 use App\Http\Controllers\OperatorReadinessController;
 use App\Http\Controllers\PmScheduleController;
@@ -62,19 +61,6 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/dashboard/live-data', [DashboardController::class, 'liveData'])
             ->middleware('permission:dashboard.view')
             ->name('dashboard.live-data');
-
-        // Kanban Work Order (Strictly Supervisor and SRV Engineer only)
-        Route::get('/kanban', [KanbanController::class, 'index'])
-            ->middleware('permission:kanban.view')
-            ->name('kanban');
-
-        Route::get('/kanban/work-orders', [KanbanController::class, 'data'])
-            ->middleware('permission:kanban.view')
-            ->name('kanban.work-orders');
-
-        Route::match(['post', 'patch'], '/kanban/work-orders/{workOrder}/transition', [KanbanController::class, 'transition'])
-            ->middleware(['permission:kanban.view', 'permission:work-orders.execute'])
-            ->name('kanban.transition');
 
         // Incident Log
         Route::get('/incidents', [IncidentController::class, 'index'])

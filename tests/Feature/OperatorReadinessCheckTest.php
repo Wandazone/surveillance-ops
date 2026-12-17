@@ -414,23 +414,10 @@ class OperatorReadinessCheckTest extends TestCase
         ]);
     }
 
-    public function test_operator_cctv_cannot_access_kanban_board_backend_check(): void
+    public function test_kanban_route_is_removed_and_returns_not_found(): void
     {
-        // Strict requirement: Kanban board remains accessible ONLY to Supervisor and SRV Engineer.
-        $this->actingAs($this->operator)
-            ->get(route('kanban'))
-            ->assertForbidden();
-
-        $this->actingAs($this->operator2)
-            ->get(route('kanban'))
-            ->assertForbidden();
-
         $this->actingAs($this->supervisor)
-            ->get(route('kanban'))
-            ->assertOk();
-
-        $this->actingAs($this->engineer)
-            ->get(route('kanban'))
-            ->assertOk();
+            ->get('/kanban')
+            ->assertNotFound();
     }
 }

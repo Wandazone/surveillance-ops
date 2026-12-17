@@ -63,9 +63,8 @@ class DevRoleSwitcherTest extends TestCase
         $response->assertSessionHas('dev_original_admin_id', $this->admin->id);
         $this->assertAuthenticatedAs($this->operator);
 
-        // Operator boundary check: Cannot access kanban
-        $kanbanResponse = $this->get(route('kanban'));
-        $kanbanResponse->assertForbidden();
+        // Operator boundary check: Cannot create maintenance work orders
+        $this->get(route('work-orders.create'))->assertForbidden();
     }
 
     public function test_operator_can_switch_to_technician_and_access_technician_routes(): void
@@ -77,10 +76,10 @@ class DevRoleSwitcherTest extends TestCase
 
         $this->assertAuthenticatedAs($this->technician);
 
-        // Technician can access work orders, but kanban is restricted to Supervisor & SRV Engineer per product baseline
+        // Technician can access work orders, but cannot manage shift schedules
         $woResponse = $this->get(route('work-orders.index'));
         $woResponse->assertOk();
-        $this->get(route('kanban'))->assertForbidden();
+        $this->assertFalse($this->technician->can('users.manage'));
     }
 
     public function test_restore_user_returns_session_to_original_admin(): void

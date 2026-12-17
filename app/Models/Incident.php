@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Casts\SafeIncidentTypeCast;
 use App\Enums\FootageAvailability;
 use App\Enums\IncidentSeverity;
 use App\Enums\IncidentStatus;
@@ -32,7 +33,7 @@ class Incident extends Model
     protected function casts(): array
     {
         return [
-            'incident_type' => IncidentType::class,
+            'incident_type' => SafeIncidentTypeCast::class,
             'severity' => IncidentSeverity::class,
             'status' => IncidentStatus::class,
             'footage_availability' => FootageAvailability::class,
@@ -132,7 +133,7 @@ class Incident extends Model
      */
     public function isLockedForEvidenceMutation(): bool
     {
-        return $this->status === IncidentStatus::CLOSED || $this->supervisor_verified_at !== null;
+        return $this->status === IncidentStatus::CLOSED;
     }
 
     /**
@@ -169,6 +170,36 @@ class Incident extends Model
     public function normalizedEvidencePhotos(): array
     {
         return is_array($this->evidence_photos) ? array_values($this->evidence_photos) : [];
+    }
+
+    /**
+     * Raw string key for incident_type (safe for active, legacy, or unknown DB values).
+     */
+    public function incidentTypeKey(): string
+    {
+        $type = $this->incident_type;
+
+        if ($type instanceof IncidentType) {
+            return $type->value;
+        }
+
+        return trim((string) $type);
+    }
+
+    /**
+     * Human-readable label for incident_type with fallback for historical or unrecognized values.
+     */
+    public function incidentTypeLabel(): string
+    {
+        return IncidentType::labelFor($this->incident_type);
+    }
+
+    /**
+     * Whether this incident type belongs to technical CCTV/infrastructure disruption.
+     */
+    public function incidentTypeSuggestsWorkOrder(): bool
+    {
+        return $this->incident_type instanceof IncidentType && $this->incident_type->suggestsWorkOrder();
     }
 
     /**
